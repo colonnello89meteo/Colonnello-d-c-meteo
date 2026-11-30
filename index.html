@@ -159,7 +159,7 @@ function updateAstro(d){
  $('astroDate').textContent=new Date(date+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long'})+' · Orari locali · fase lunare stimata';
 }
 let snowData=null,snowDay=0;
-const snowLevels=[500,1000,1500,2000,2500];
+const snowLevels=[0,250,500,750,1000,1250,1500,1750,2000];
 function snowRender(){
  const d=snowData;if(!d)return;const date=d.base.daily.time[snowDay],h=d.base.hourly;
  const ids=h.time.map((t,i)=>t.startsWith(date+'T')?i:-1).filter(i=>i>=0);
