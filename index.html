@@ -360,8 +360,44 @@ onSnapshot(pollRef,snap=>{unsubVotes();poll=snap.exists()?snap.data():null;votes
 el('pollAdmin').onsubmit=async e=>{e.preventDefault();if(!admin)return;const question=el('pollQ').value.trim(),options=el('pollA').value.split(/\n/).map(x=>x.trim()).filter(Boolean);if(!question||options.length<2||options.length>6||options.some(x=>x.length>120)||new Set(options).size!==options.length){alert('Inserisci da 2 a 6 risposte diverse, massimo 120 caratteri.');return;}try{await setDoc(pollRef,{id:crypto.randomUUID(),question,options,open:true});e.target.reset();}catch(e){alert('Pubblicazione non riuscita: '+e.code);}};
 el('pollClose').onclick=async()=>{if(admin&&poll)try{await updateDoc(pollRef,{open:false});}catch(e){alert(e.code);}};
 const archive={'01-13':{title:'1985 – La grande nevicata',text:'Nel gennaio 1985 una prolungata ondata di gelo culminò in abbondanti nevicate in molte città del Nord Italia.'},'11-04':{title:'1966 – Alluvione di Firenze',text:'Le piogge intense provocarono la piena dell’Arno e una devastante alluvione a Firenze.'},'10-29':{title:'2018 – Tempesta Vaia',text:'Venti eccezionali e precipitazioni intense colpirono il Nord Italia, causando vasti danni ai boschi alpini.'}};
+
+const seasonalMonths=['In gennaio, nel clima italiano, il freddo invernale può favorire gelate e neve.','In febbraio le giornate si allungano, ma sono ancora possibili irruzioni fredde.','In marzo la transizione primaverile favorisce cambiamenti del tempo.','In aprile il riscaldamento diurno può favorire rovesci.','In maggio aumentano le occasioni di convezione pomeridiana.','In giugno le giornate lunghe favoriscono il riscaldamento del suolo.','In luglio il caldo e i temporali possono alternarsi.','In agosto il Mediterraneo è generalmente caldo.','In settembre il contrasto tra mare caldo e aria più fresca può favorire maltempo.','In ottobre le perturbazioni autunnali possono portare piogge intense.','In novembre sono frequenti condizioni favorevoli a nebbie e perturbazioni.','In dicembre le notti lunghe favoriscono il raffreddamento del suolo.'];
+const seasonalTopics=[
+['Pressione atmosferica','La pressione varia con il passaggio delle masse d’aria; la sua tendenza aiuta a interpretare l’evoluzione del tempo.'],
+['Umidità','L’umidità relativa dipende anche dalla temperatura: raffreddando l’aria può aumentare fino alla saturazione.'],
+['Punto di rugiada','È la temperatura alla quale l’aria raggiunge la saturazione, a pressione e contenuto di vapore costanti.'],
+['Nebbia','Si forma quando minuscole gocce sospese riducono la visibilità vicino al suolo.'],
+['Brina','Cristalli di ghiaccio possono depositarsi sulle superfici fredde quando le condizioni di umidità lo consentono.'],
+['Inversione termica','In alcune condizioni l’aria vicino al suolo è più fredda di quella sovrastante.'],
+['Vento','Le differenze di pressione contribuiscono al movimento dell’aria.'],
+['Raffiche','Sono aumenti temporanei della velocità del vento rispetto al suo valore medio.'],
+['Brezza marina','Di giorno il diverso riscaldamento di terra e mare può generare vento dal mare verso terra.'],
+['Orografia','Le montagne possono costringere l’aria a salire, favorendo condensazione e precipitazioni.'],
+['Föhn','L’aria che scende sottovento a una montagna può riscaldarsi e diventare relativamente più secca.'],
+['Fronte freddo','Segna l’avanzata di una massa d’aria fredda verso aria più calda.'],
+['Fronte caldo','Segna l’avanzata di aria calda sopra aria più fredda.'],
+['Anticiclone','Una zona di alta pressione può favorire stabilità, ma non garantisce cielo sereno.'],
+['Depressione','Una zona di bassa pressione può favorire moti ascendenti e nubi.'],
+['Cumuli','Sono nubi spesso associate a moti convettivi.'],
+['Cirri','Sono nubi alte composte prevalentemente da cristalli di ghiaccio.'],
+['Temporali','Richiedono condizioni favorevoli alla convezione profonda e possono produrre fulmini.'],
+['Grandine','Si sviluppa in nubi temporalesche con forti correnti ascendenti.'],
+['Fulmini','Sono scariche elettriche atmosferiche; durante un temporale è prudente ripararsi in un edificio.'],
+['Pioggia','Un millimetro di precipitazione equivale a un litro d’acqua per metro quadrato.'],
+['Neve','La sopravvivenza dei fiocchi fino al suolo dipende dal profilo termico e dall’umidità.'],
+['Quota neve','Non coincide necessariamente con lo zero termico e può variare durante una precipitazione.'],
+['Radar','Il radar meteorologico rileva segnali riflessi dalle idrometeore e aiuta a seguire le precipitazioni.'],
+['Satellite','Le immagini satellitari permettono di osservare la distribuzione delle nubi su vaste aree.'],
+['Modelli numerici','Simulano l’evoluzione atmosferica mediante equazioni fisiche e dati osservativi.'],
+['Previsioni ensemble','Più simulazioni aiutano a stimare l’incertezza della previsione.'],
+['Clima','Il clima descrive statisticamente le condizioni atmosferiche su periodi lunghi.'],
+['Anomalie termiche','Indicano lo scostamento della temperatura da una media di riferimento.'],
+['Escursione termica','È la differenza tra temperatura massima e minima in un intervallo definito.'],
+['Isole di calore','Le aree urbane possono essere più calde delle campagne circostanti.']];
+function dailyHistory(key){if(archive[key])return archive[key];const [m,d]=key.split('-').map(Number);const t=seasonalTopics[(d-1+(m-1)*7)%31];return {title:'Approfondimento meteo – '+t[0],text:'Nessun evento storico verificato in archivio per questa data.\n\n'+seasonalMonths[m-1]+'\n\n'+t[1]};}
+
 function showHistory(data){el('historyTitle').textContent=data?.title||'Nessun evento disponibile per questa data';el('curiosityText').textContent=data?.text||'L’archivio storico è in aggiornamento.';for(const [id,key] of [['historySource','source'],['historyPhoto','photo']]){const n=el(id),url=httpsUrl(data?.[key]);n.hidden=!url;if(url)n[id==='historySource'?'href':'src']=url;else n.removeAttribute(id==='historySource'?'href':'src');}}
-function refreshHistory(){const key=dateKey();if(key===historyKey)return;historyKey=key;historyUnsub();el('historyDate').textContent=key.split('-').reverse().join('/');showHistory(archive[key]);historyUnsub=onSnapshot(doc(db,'meteoHistory',key),s=>showHistory(s.exists()?s.data():archive[key]),()=>{});}
+function refreshHistory(){const key=dateKey();if(key===historyKey)return;historyKey=key;historyUnsub();el('historyDate').textContent=key.split('-').reverse().join('/');showHistory(dailyHistory(key));historyUnsub=onSnapshot(doc(db,'meteoHistory',key),s=>showHistory(s.exists()?s.data():dailyHistory(key)),()=>{});}
 refreshHistory();el('curiosityOpen').addEventListener('click',refreshHistory);setInterval(refreshHistory,60000);
 el('historyAdmin').onsubmit=async e=>{e.preventDefault();if(!admin)return;const source=httpsUrl(el('histSource').value),photo=httpsUrl(el('histPhoto').value);if(!source){el('histStatus').textContent='Inserisci una fonte HTTPS.';return;}try{await setDoc(doc(db,'meteoHistory',dateKey()),{title:el('histTitle').value.trim(),text:el('histText').value.trim(),source,photo});el('histStatus').textContent='Evento pubblicato.';}catch(e){el('histStatus').textContent='Errore: '+e.code;}};
 onAuthStateChanged(auth,u=>{el('pollAdmin').hidden=u?.uid!==uid;el('historyAdmin').hidden=u?.uid!==uid;renderPoll();});
