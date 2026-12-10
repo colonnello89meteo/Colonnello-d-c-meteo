@@ -298,7 +298,7 @@ return `<tr style="border-bottom:1px solid #345c7b">
 
 return `<details style="background:#102742;border:1px solid #345c7b;border-radius:12px;margin:8px 0;padding:12px">
 <summary class="forecast-summary">
-<span class="forecast-date"><b>${new Date(date+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short"}).replace(".","").toUpperCase()}</b><small>${new Date(date+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short"})}</small></span>
+<span class="forecast-date"><b>${i===0?"OGGI":i===1?"DOMANI":new Date(date+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short"}).replace(".","").toUpperCase()}</b><small>${new Date(date+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short"})}</small></span>
 <span class="forecast-symbol" title="${describe(d.daily.weather_code[i])}">${icon(d.daily.weather_code[i])}${amounts?`<span class="daily-amounts">${amounts}</span>`:""}</span>
 <span class="forecast-min">${d.daily.temperature_2m_min[i]==null?"—":Math.round(d.daily.temperature_2m_min[i])+"°"}</span><span class="forecast-gradient" aria-hidden="true"></span><span class="forecast-max">${d.daily.temperature_2m_max[i]==null?"—":Math.round(d.daily.temperature_2m_max[i])+"°"}</span>
 <span class="click-hint" aria-hidden="true"><span class="point">👈</span> Clicca qui</span>
