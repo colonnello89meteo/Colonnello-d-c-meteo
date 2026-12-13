@@ -279,6 +279,11 @@ const dailyTotal=keys=>dayHours.length>=23 && keys.every(k=>dayHours.every(j=>Nu
 const rainTotal=dailyTotal(["rain","showers"]), snowTotal=dailyTotal(["snowfall"]);
 const amountFormat=v=>v.toLocaleString("it-IT",{maximumFractionDigits:1});
 const amounts=[rainTotal!==null&&rainTotal>=0.05?`<small class="daily-rain" title="Pioggia totale prevista">${amountFormat(rainTotal)} mm</small>`:"",snowTotal!==null&&snowTotal>=0.05?`<small class="daily-snow" title="Neve fresca totale prevista">${amountFormat(snowTotal)} cm</small>`:""].join("");
+const wetHours=dayHours.filter(j=>Number.isFinite(h.precipitation?.[j])&&h.precipitation[j]>=0.1);
+const snowLevels=wetHours.filter(j=>Number.isFinite(h.freezing_level_height?.[j])).map(j=>Math.max(0,Math.round((h.freezing_level_height[j]-300)/100)*100));
+const lowSnow=Math.min(...snowLevels),highSnow=Math.max(...snowLevels);
+const snowLevelLabel=snowLevels.length?(lowSnow===highSnow?`${lowSnow} m`:`${lowSnow}–${highSnow} m`):'non disponibile';
+const snowLevelMarkup=wetHours.length?`<span class="forecast-snow-level" title="Stima indicativa durante le precipitazioni: zero termico meno 300 m; non considera inversioni termiche">❄️ Quota neve stimata: ${snowLevelLabel}</span>`:'';
 const rows=h.time.map((t,j)=>{
 if(!t.startsWith(date+"T"))return "";
 const code=h.weather_code[j];
@@ -303,6 +308,7 @@ return `<details style="background:#102742;border:1px solid #345c7b;border-radiu
 <span class="forecast-min"><small class="forecast-temp-label">MIN</small>${d.daily.temperature_2m_min[i]==null?"—":Math.round(d.daily.temperature_2m_min[i])+"°"}</span><span class="forecast-gradient" aria-hidden="true"></span><span class="forecast-max"><small class="forecast-temp-label">MAX</small>${d.daily.temperature_2m_max[i]==null?"—":Math.round(d.daily.temperature_2m_max[i])+"°"}</span>
 <span class="click-hint" aria-hidden="true">Clicca qui ›</span>
 <span class="forecast-reliability" title="Indice indicativo basato sulla distanza temporale, non una probabilità verificata"><span>Attendibilità stimata</span><span class="reliability-track" aria-hidden="true"><i style="width:${[95,90,85,75,65][i]??65}%;background:${i<3?'#65c88a':i===3?'#e6c45b':'#ed9a50'}"></i></span><b style="color:${i<3?'#65c88a':i===3?'#e6c45b':'#ed9a50'}">${[95,90,85,75,65][i]??65}%</b></span>
+${snowLevelMarkup}
 </summary>
 <div style="overflow-x:auto;max-width:100%;margin-top:12px" tabindex="0" aria-label="Previsioni orarie, tabella scorrevole"><table style="width:100%;min-width:460px;text-align:center;border-collapse:collapse;font-size:12px">
 <thead><tr><th>Ora</th><th>Meteo</th><th>Temp.</th><th>🌧️ mm</th><th>❄️ cm</th><th>💧 Umidità</th><th>💨 Vento</th></tr></thead>
@@ -542,4 +548,4 @@ header #colonPhraseOpen{margin-left:auto;flex:0 0 clamp(98px,32vw,150px);min-hei
 #forecast summary .click-hint{font-size:10px;color:#ffdc82;white-space:nowrap;margin:0}#forecast summary .point{display:none}
 #forecast .forecast-reliability{font-size:10px;margin-top:3px;gap:6px}#forecast .reliability-track{height:5px!important}
 @media(max-width:370px){#forecast summary.forecast-summary{gap:4px;grid-template-columns:minmax(43px,1fr) 38px auto auto auto}#forecast details{padding:8px 7px!important}#forecast .forecast-symbol .real-weather{height:39px}#forecast summary .click-hint{font-size:9px}}
-</style></body></html>
+</style><style id="daily-snow-level">#forecast .forecast-snow-level{grid-column:1/-1;display:block;color:#a6e2ff;font-size:12px;font-weight:700;line-height:1.35;padding:3px 0;text-align:left}</style></body></html>
