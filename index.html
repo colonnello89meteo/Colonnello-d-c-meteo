@@ -280,10 +280,20 @@ const rainTotal=dailyTotal(["rain","showers"]), snowTotal=dailyTotal(["snowfall"
 const amountFormat=v=>v.toLocaleString("it-IT",{maximumFractionDigits:1});
 const amounts=[rainTotal!==null&&rainTotal>=0.05?`<small class="daily-rain" title="Pioggia totale prevista">${amountFormat(rainTotal)} mm</small>`:"",snowTotal!==null&&snowTotal>=0.05?`<small class="daily-snow" title="Neve fresca totale prevista">${amountFormat(snowTotal)} cm</small>`:""].join("");
 const wetHours=dayHours.filter(j=>Number.isFinite(h.precipitation?.[j])&&h.precipitation[j]>=0.1);
-const snowLevels=wetHours.filter(j=>Number.isFinite(h.freezing_level_height?.[j])).map(j=>Math.max(0,Math.round((h.freezing_level_height[j]-300)/100)*100));
+const snowLevelForHour=j=>{
+ const z=h.freezing_level_height?.[j];
+ if(Number.isFinite(z))return Math.max(0,Math.round((z-300)/100)*100);
+ const t=h.temperature_2m?.[j],rh=h.relative_humidity_2m?.[j],e=d.elevation;
+ if(!Number.isFinite(t)||!Number.isFinite(e))return null;
+ const r=Number.isFinite(rh)?Math.max(5,Math.min(100,rh)):100;
+ const tw=t*Math.atan(0.151977*Math.sqrt(r+8.313659))+Math.atan(t+r)-Math.atan(r-1.676331)+0.00391838*Math.pow(r,1.5)*Math.atan(0.023101*r)-4.686035;
+ const wet=Number.isFinite(rh)&&t>=-20&&t<=50?Math.min(t,tw):t;
+ return Math.max(0,Math.round((e+(wet-1)/0.0065)/100)*100);
+};
+const snowLevels=wetHours.map(snowLevelForHour).filter(Number.isFinite);
 const lowSnow=Math.min(...snowLevels),highSnow=Math.max(...snowLevels);
 const snowLevelLabel=snowLevels.length?(lowSnow===highSnow?`${lowSnow} m`:`${lowSnow}–${highSnow} m`):'non disponibile';
-const snowLevelMarkup=wetHours.length?`<span class="forecast-snow-level" title="Stima indicativa durante le precipitazioni: zero termico meno 300 m; non considera inversioni termiche">❄️ Quota neve stimata: ${snowLevelLabel}</span>`:'';
+const snowLevelMarkup=wetHours.length?`<span class="forecast-snow-level" title="Stima indicativa durante le precipitazioni: zero termico meno 300 m oppure temperatura di bulbo umido e altitudine; non considera inversioni termiche">❄️ Quota neve stimata: ${snowLevelLabel}</span>`:'';
 const rows=h.time.map((t,j)=>{
 if(!t.startsWith(date+"T"))return "";
 const code=h.weather_code[j];
