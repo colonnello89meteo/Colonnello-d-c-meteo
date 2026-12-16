@@ -243,10 +243,16 @@ function snowRender(){
  $('snowQuota').textContent=fmt(snowQuota(currentIndex));
  $('snowCurrentTime').textContent='Valori attuali · ore '+now.slice(11)+':00 locali · '+(Number.isFinite(h.freezing_level_height?.[currentIndex])?'zero termico modellistico':'zero termico stimato da temperatura e quota');
  $('snowDays').replaceChildren(...d.base.daily.time.map((t,i)=>{const b=document.createElement('button');b.className='action';b.textContent=new Date(t+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short',day:'numeric'});b.setAttribute('aria-pressed',String(i===snowDay));b.onclick=()=>{snowDay=i;snowRender()};return b}));
- const sums=snowLevels.map((z,k)=>{const a=d.levels[k]?.hourly;if(!a)return null;const v=a.time.map((t,i)=>t.startsWith(date+'T')?a.snowfall[i]:undefined).filter(v=>v!==undefined);return v.length>=23&&v.every(Number.isFinite)?v.reduce((x,y)=>x+y,0):null});
+ const rawSums=snowLevels.map((z,k)=>{const a=d.levels[k]?.hourly;if(!Array.isArray(a?.time)||!Array.isArray(a?.snowfall))return null;const v=a.time.map((t,i)=>t.startsWith(date+'T')?i:-1).filter(i=>i>=0).map(i=>a.snowfall[i]);return v.length===ids.length&&v.length>=23&&v.every(x=>Number.isFinite(x)&&x>=0)?v.reduce((x,y)=>x+y,0):null});
+ // A conservative monotonic estimate for the same location: never invent snow at higher elevations.
+ const sums=rawSums.slice();let upper=null;
+ for(let k=sums.length-1;k>=0;k--){if(!Number.isFinite(sums[k]))continue;if(upper!==null)sums[k]=Math.min(sums[k],upper);upper=sums[k];}
+ const adjusted=sums.some((v,i)=>v!==rawSums[i]);
  const max=Math.max(1,...sums.filter(Number.isFinite));$('snowBars').innerHTML=snowLevels.map((z,i)=>`<div class="snowbar"><span>${z} m</span><div><i style="width:${sums[i]==null?0:100*sums[i]/max}%"></i></div><b>${sums[i]==null?'—':sums[i].toFixed(1)+' cm'}</b></div>`).join('');
  $('snowHours').innerHTML=ids.map(i=>`<div class="stat">${h.time[i].slice(11,16)}<b>${fmt(quota(i))}</b></div>`).join('');
  $('snowStatus').textContent=!d.levels.length?'Caricamento accumuli…':d.levels.some(x=>!x?.hourly?.snowfall)?'Alcuni accumuli non disponibili.':'Previsioni Open-Meteo · giorno selezionato';
+ if(d.levels.length&&sums.some(v=>v===null))$('snowStatus').textContent+=' · Dati mancanti: —';
+ if(adjusted)$('snowStatus').textContent+=' · Stima prudenziale: corretti accumuli incoerenti tra quote.';
 }
 setInterval(()=>{if(snowData)snowRender()},60000);
 async function loadSnowFreezing(base,lat,lon,request){
