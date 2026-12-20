@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#111111">
 <meta name="description" content="Colonnello dêc: previsioni e radar meteo mondiale.">
 <title>Colonnello dêc Meteo</title>
-<meta name="colonnello-build" content="20261220-cornice-sole-luna-v9">
+<meta name="colonnello-build" content="20261220-previsioni-nero-oro-v10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20261213">
 <link rel="apple-touch-icon" href="icon-192.png?v=20261213">
@@ -1109,5 +1109,24 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
  box-shadow:0 0 7px #c5eaff99;
  pointer-events:none;
  z-index:2;
+}
+</style><style id="forecast-black-gold">
+/* Colonnello: modifica esclusivamente colori e cornici delle previsioni a 5 giorni. */
+#forecast > details,
+#forecast > .day {
+  background:linear-gradient(125deg,#27251e 0%,#17191c 52%,#0b1423 100%)!important;
+  border-color:#eaca78!important;
+  box-shadow:inset 0 0 0 2px #debd6025,inset 0 1px 0 #fff0c14d,0 0 9px #edba4c44!important;
+}
+#forecast > details[open] > summary {
+  border-color:#bd9855;
+}
+#forecast .forecast-date small,
+#forecast .forecast-reliability,
+#forecast th {
+  color:#e7d4a9;
+}
+#forecast summary .click-hint {
+  color:#ffe09a;
 }
 </style></body></html>
