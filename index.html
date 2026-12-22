@@ -583,6 +583,14 @@ nav button{padding:6px 10px;min-height:44px}
 #home #meteoCinqueContinenti .cm-exact-board .cm-stat:has(.cm-city-long) .cm-stat-copy strong{font-size:30px}
 </style>
 <style>#home #meteoCinqueContinenti .cm-exact-board .cm-stat{background:linear-gradient(90deg,#21111b00 0px,#21111b 15px,#160e1b 80%)}#home #meteoCinqueContinenti .cm-exact-board .cm-stat.cm-stat-cmCold,#home #meteoCinqueContinenti .cm-exact-board .cm-stat.cm-stat-cmRain,#home #meteoCinqueContinenti .cm-exact-board .cm-stat.cm-stat-cmSnow,#home #meteoCinqueContinenti .cm-exact-board .cm-stat.cm-stat-cmUpdated{background:linear-gradient(90deg,#102b4900 0px,#102b49 15px,#061426 85%)}</style>
+<style id="cm-america-oceania-spacing">
+#home #meteoCinqueContinenti .cm-exact-board .cm-cap-pin.cm-spaced.cm-labeled{box-sizing:border-box;width:116px;height:104px;max-width:116px;gap:0;padding:2px!important;overflow:hidden}
+#home #meteoCinqueContinenti .cm-exact-board .cm-spaced.cm-labeled .cm-map-symbol{width:64px;height:42px;font-size:38px;flex:none}
+#home #meteoCinqueContinenti .cm-exact-board .cm-spaced.cm-labeled .real-weather{width:64px;height:42px}
+#home #meteoCinqueContinenti .cm-exact-board .cm-spaced.cm-labeled .cm-pin-city{width:112px;max-width:112px;white-space:normal;overflow-wrap:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:19px;line-height:20px;flex:none}
+#home #meteoCinqueContinenti .cm-exact-board .cm-spaced.cm-labeled .cm-pin-temp{font-size:27px;line-height:28px;flex:none}
+#home #meteoCinqueContinenti .cm-exact-board .cm-spaced.cm-unlabeled{box-sizing:border-box;width:42px;height:36px;display:grid;place-items:center}
+</style>
 <style id="cm-mv-approved-final">
 #home #meteoCinqueContinenti .cm-exact-board::before{content:"";position:absolute;inset:0 auto auto 0;width:440px;height:182px;background:linear-gradient(112deg,#06162e 0%,#06172e 64%,#08172c 85%,#08172c00 100%);clip-path:polygon(0 0,100% 0,100% 67%,66% 67%,60% 75%,57% 87%,55% 100%,0 100%);z-index:1;pointer-events:none}
 #home #meteoCinqueContinenti .cm-exact-zoom{align-items:center;gap:6px}
@@ -872,8 +880,8 @@ const priorityCities={
  Europa:['Roma','Parigi','Berlino','Londra','Madrid','Varsavia','Oslo','Stoccolma','Helsinki','Mosca','Atene','Reykjavík','Lisbona','Kyiv','Vienna'],
  Asia:['Tokyo','Pechino','Nuova Delhi','Seul','Bangkok','Manila','Giacarta','Hanoi','Ulan Bator','Astana','Teheran','Riad','Ankara'],
  Africa:['Il Cairo','Algeri','Rabat','Dakar','Nairobi','Addis Abeba','Abuja','Kinshasa','Luanda','Pretoria','Antananarivo','Khartum'],
- America:['Washington','Ottawa','Città del Messico','Brasilia','Buenos Aires','Lima','Bogotà','Santiago','L’Avana','Caracas','Quito'],
- Oceania:['Canberra','Wellington','Port Moresby','Suva','Apia','Port Vila','Majuro','Ngerulmud']
+ America:['Washington','Ottawa','Città del Messico','Brasilia','Buenos Aires','Lima','Bogotà','Santiago',"L'Avana",'Caracas','Quito','San José','Nassau'],
+ Oceania:['Canberra','Wellington','Port Moresby','Suva','Apia','Port Vila','Majuro','Ngerulmud','Honiara','Palikir','Tarawa Sud','Yaren','Funafuti',"Nuku'alofa"]
 };
 function symbolNode(data,symbol){
  const n=node('span','cm-map-symbol');
@@ -899,6 +907,61 @@ function fitExactBoard(){
  let width=frame.clientWidth;if(!width)return;
  const scale=width/1536;board.style.transform='scale('+scale+')';frame.style.height=Math.round(1024*scale)+'px';
 }
+// Dedicated collision-aware layout for the two wide, dispersed continents.
+function renderSpacedContinents(p,w,h,pins,ctx){
+ const cities=items(),preferred=priorityCities[region],rank=c=>c.id===selected?-1:preferred.indexOf(c.city)<0?999:preferred.indexOf(c.city);
+ const candidates=cities.filter(c=>zoom>1||rank(c)<13||region==='Oceania'||c.id===selected).sort((a,b)=>rank(a)-rank(b)||a.id-b.id);
+ const points=candidates.map(c=>({c,xy:p(c.lon,c.lat)})),used=[],placed=[];
+ const intersects=(a,b)=>a[0]<b[2]+5&&a[2]>b[0]-5&&a[1]<b[3]+5&&a[3]>b[1]-5;
+ const rect=(x,y,bw,bh)=>[x-bw/2,y-bh/2,x+bw/2,y+bh/2];
+ function place(point,bw,bh,limit){
+  const [x,y]=point.xy;
+  const minX=bw/2+6,maxX=w-bw/2-6,minY=bh/2+6,maxY=h-bh/2-6;
+  let best=null,score=Infinity;
+  const consider=(nx,ny)=>{
+   if(nx<minX||nx>maxX||ny<minY||ny>maxY)return;
+   const distance=Math.hypot(nx-x,ny-y);
+   if(distance>limit)return;
+   const r=rect(nx,ny,bw,bh);
+   if(used.some(a=>intersects(a,r)))return;
+   // Prefer spaces that do not conceal another capital's true location.
+   const obscured=points.filter(q=>q!==point&&q.xy[0]>r[0]&&q.xy[0]<r[2]&&q.xy[1]>r[1]&&q.xy[1]<r[3]).length;
+   const cost=distance+obscured*40;
+   if(cost<score){score=cost;best={x:nx,y:ny,r};}
+  };
+  consider(Math.max(minX,Math.min(maxX,x)),Math.max(minY,Math.min(maxY,y)));
+  for(let ny=minY;ny<=maxY;ny+=11)for(let nx=minX;nx<=maxX;nx+=11)consider(nx,ny);
+  if(best)used.push(best.r);
+  return best;
+ }
+ // Reserve full labels first; in crowded areas use a smaller symbol instead.
+ const remaining=[];
+ for(const point of points){
+  const q=place(point,116,104,zoom===1?260:190);
+  if(q)placed.push({point,q,label:true});else remaining.push(point);
+ }
+ for(const point of remaining){
+  const q=place(point,42,36,Infinity);
+  if(q)placed.push({point,q,label:false});
+ }
+ // Draw leaders below the labels, ending at the true geographic coordinates.
+ for(const {point,q} of placed){
+  const [x,y]=point.xy;
+  if(Math.hypot(q.x-x,q.y-y)>3){
+   ctx.beginPath();ctx.strokeStyle='#ffecb3bb';ctx.lineWidth=1.5;ctx.moveTo(x,y);ctx.lineTo(q.x,q.y);ctx.stroke();
+   ctx.beginPath();ctx.fillStyle='#ffecb3';ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
+  }
+ }
+ for(const {point,q,label} of placed){
+  const c=point.c,data=weather.get(c.id),[symbol,desc]=info(data?.weather_code,data?.is_day);
+  const marker=node('button','cm-cap-pin cm-spaced '+(label?'cm-labeled':'cm-unlabeled'));marker.type='button';marker.dataset.id=c.id;
+  marker.title=c.city+' · '+temp(data)+' · '+desc;marker.setAttribute('aria-label',c.country+' '+marker.title);marker.style.setProperty('--cm-temp',tint(data?.temperature_2m));
+  marker.style.left=q.x+'px';marker.style.top=q.y+'px';marker.append(symbolNode(data,symbol));
+  if(label)marker.append(node('span','cm-pin-city',c.city),node('span','cm-pin-temp',valid(data?.temperature_2m)?temp(data)+'C':'—'));
+  if(c.id===selected)marker.classList.add('cm-active');
+  marker.addEventListener('click',()=>select(c,false));pins.append(marker);
+ }
+}
 function renderMap(){
  fitExactBoard();
  if(!active)return;
@@ -910,6 +973,11 @@ function renderMap(){
  const p=draw($('cmMapCanvas'),region,w,h,null,viewBox);
  if(!p)return;
  pins.replaceChildren();
+ if(region==='America'||region==='Oceania'){
+  renderSpacedContinents(p,w,h,pins,$('cmMapCanvas').getContext('2d'));
+  $('cmMinus').disabled=zoom<=1;$('cmPlus').disabled=zoom>=3;
+  return;
+ }
  const used=[];
  const europeAnchors={Roma:[406,402],Parigi:[232,317],Berlino:[388,218],Londra:[177,189],Madrid:[106,435],Varsavia:[552,218],Oslo:[312,82],Stoccolma:[446,91],Helsinki:[604,82],Mosca:[762,135],Atene:[624,481]};
  const rank=c=>{const i=(priorityCities[region]||[]).indexOf(c.city);return c.id===selected?-1:i<0?999:i;};
