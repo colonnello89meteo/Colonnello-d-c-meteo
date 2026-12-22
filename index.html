@@ -507,8 +507,8 @@ nav button{padding:6px 10px;min-height:44px}
 #home #meteoCinqueContinenti.cm-exact{position:relative;padding:0!important;margin:12px 0!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important}
 #home #meteoCinqueContinenti .cm-exact-frame{width:100%;aspect-ratio:3/2;position:relative;overflow:hidden;border-radius:8px;background:#071a32}
 #home #meteoCinqueContinenti .cm-exact-board{position:absolute;left:0;top:0;width:1536px;height:1024px;transform-origin:top left;background-image:var(--cm-art);background-position:0 0;background-size:1536px 1024px;background-repeat:no-repeat;overflow:hidden;isolation:isolate}
-#home #meteoCinqueContinenti .cm-exact-board .cm-rail{position:absolute;inset:264px auto auto 7px;width:296px;height:570px;display:grid;grid-template-rows:repeat(5,1fr);gap:4px;padding:0;margin:0;background:transparent;z-index:4}
-#home #meteoCinqueContinenti .cm-exact-board .cm-rail button{display:block;width:100%;height:100%;margin:0;padding:0;border:2px solid transparent;border-radius:25px;background:transparent;box-shadow:none;min-height:0;cursor:pointer;touch-action:manipulation}
+#home #meteoCinqueContinenti .cm-exact-board .cm-rail{position:absolute;inset:264px auto auto 7px;width:296px;height:570px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(5,minmax(0,1fr));grid-auto-flow:row;gap:4px;padding:0;margin:0;background:transparent;z-index:6;pointer-events:auto}
+#home #meteoCinqueContinenti .cm-exact-board .cm-rail button{display:block;width:100%;height:100%;margin:0;padding:0;border:2px solid transparent;border-radius:25px;background:transparent;box-shadow:none;min-height:0;cursor:pointer;touch-action:manipulation;pointer-events:auto;position:relative}
 #home #meteoCinqueContinenti .cm-exact-board .cm-rail button[aria-pressed=true]{border:4px solid #fff4bf;background:#ffffff08;box-shadow:0 0 16px #f4c96b70,inset 0 0 10px #78c5f750}
 #home #meteoCinqueContinenti .cm-exact-board .cm-scroll{position:absolute;left:314px;top:284px;width:832px;height:554px;max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;border:0;border-radius:26px;background:#062244;box-shadow:none;scrollbar-width:none;z-index:2}
 #home #meteoCinqueContinenti .cm-exact-board .cm-scroll::-webkit-scrollbar{display:none}
@@ -556,6 +556,31 @@ nav button{padding:6px 10px;min-height:44px}
 #home #meteoCinqueContinenti .cm-exact-sources>summary{cursor:pointer;padding:4px}
 #home #meteoCinqueContinenti:fullscreen,#home #meteoCinqueContinenti.cm-fullscreen-mode{background:#031226!important;overflow:auto!important;padding:4px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start}
 #home #meteoCinqueContinenti:fullscreen .cm-exact-frame,#home #meteoCinqueContinenti.cm-fullscreen-mode .cm-exact-frame{width:min(100%,calc((100vh - 45px)*1.5))}
+
+#home #meteoCinqueContinenti .cm-exact-board .cm-rail button[data-continent="Europa"]{grid-column:1;grid-row:1}
+#home #meteoCinqueContinenti .cm-exact-board .cm-rail button[data-continent="Asia"]{grid-column:1;grid-row:2}
+#home #meteoCinqueContinenti .cm-exact-board .cm-rail button[data-continent="Africa"]{grid-column:1;grid-row:3}
+#home #meteoCinqueContinenti .cm-exact-board .cm-rail button[data-continent="America"]{grid-column:1;grid-row:4}
+#home #meteoCinqueContinenti .cm-exact-board .cm-rail button[data-continent="Oceania"]{grid-column:1;grid-row:5}
+#home #meteoCinqueContinenti .cm-exact-board .cm-rail button:active{border-color:#fff1b1;background:#ffffff25;box-shadow:0 0 16px #f4c96b90}
+#home #meteoCinqueContinenti .cm-exact-board .cm-stat-grid *{pointer-events:none}
+#home #meteoCinqueContinenti .cm-exact-board .cm-side-heading{gap:4px;padding:0 7px}
+#home #meteoCinqueContinenti .cm-exact-board .cm-side-heading strong{min-width:0;flex:1;font-size:26px;line-height:1.04}
+#home #meteoCinqueContinenti .cm-exact-board #cmSearchOpen{flex:none;width:38px;height:40px;padding:0;display:grid;place-items:center;line-height:1;font-size:34px;font-weight:900;color:#ffe1a0;cursor:pointer;border:1px solid #bc965c;border-radius:8px;background:#08243e;touch-action:manipulation}
+#home #meteoCinqueContinenti .cm-exact-board .cm-stat:not(.cm-stat-cmUpdated) .cm-stat-copy{gap:1px;padding:0 3px}
+#home #meteoCinqueContinenti .cm-exact-board .cm-stat:not(.cm-stat-cmUpdated) .cm-stat-copy b{font-size:23px;line-height:1}
+#home #meteoCinqueContinenti .cm-exact-board .cm-stat:not(.cm-stat-cmUpdated) .cm-stat-region{font-size:16px;line-height:1.02}
+#home #meteoCinqueContinenti .cm-exact-board .cm-stat:not(.cm-stat-cmUpdated) .cm-stat-copy strong{font-size:35px;line-height:1}
+#home #meteoCinqueContinenti .cm-exact-board #cmHotCity,#home #meteoCinqueContinenti .cm-exact-board #cmColdCity,#home #meteoCinqueContinenti .cm-exact-board #cmRainCity,#home #meteoCinqueContinenti .cm-exact-board #cmSnowCity{display:block;width:100%;font-size:31px;font-style:normal;text-align:center;line-height:1.02;letter-spacing:-.045em;font-weight:950;color:#fff4ab;text-shadow:0 2px 3px #000;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}
+#home #meteoCinqueContinenti .cm-exact-board .cm-stat-copy small.cm-city-long{font-size:24px!important;line-height:1.01}
+#home #meteoCinqueContinenti .cm-exact-board .cm-stat-copy small.cm-city-very-long{font-size:19px!important;line-height:1.0}
+#home #meteoCinqueContinenti .cm-exact-board .cm-stat-copy small.cm-city-empty{font-size:20px!important;color:#d9e7f0}
+
+#home #meteoCinqueContinenti .cm-exact-board{ -webkit-text-size-adjust:none;text-size-adjust:none }
+#home #meteoCinqueContinenti .cm-exact-board .cm-stat:has(.cm-city-long) .cm-stat-copy{gap:0}
+#home #meteoCinqueContinenti .cm-exact-board .cm-stat:has(.cm-city-long) .cm-stat-copy b{font-size:21px}
+#home #meteoCinqueContinenti .cm-exact-board .cm-stat:has(.cm-city-long) .cm-stat-region{font-size:14px}
+#home #meteoCinqueContinenti .cm-exact-board .cm-stat:has(.cm-city-long) .cm-stat-copy strong{font-size:30px}
 </style>
 <style>#home #meteoCinqueContinenti .cm-exact-board .cm-stat{background:linear-gradient(90deg,#21111b00 0px,#21111b 15px,#160e1b 80%)}#home #meteoCinqueContinenti .cm-exact-board .cm-stat.cm-stat-cmCold,#home #meteoCinqueContinenti .cm-exact-board .cm-stat.cm-stat-cmRain,#home #meteoCinqueContinenti .cm-exact-board .cm-stat.cm-stat-cmSnow,#home #meteoCinqueContinenti .cm-exact-board .cm-stat.cm-stat-cmUpdated{background:linear-gradient(90deg,#102b4900 0px,#102b49 15px,#061426 85%)}</style>
 </head>
@@ -622,21 +647,20 @@ nav button{padding:6px 10px;min-height:44px}
   </div>
 </details>
 <section class="cm-launch cm-dashboard cm-exact" id="meteoCinqueContinenti" aria-label="Meteo 5 Continenti del Colonnello">
+<div class="cm-search-wrap" id="cmSearchPopup" hidden>
+<div class="cm-search-line"><span aria-hidden="true">⌕</span><input id="cmSearch" type="search" placeholder="Cerca nazione o capitale" aria-label="Cerca nazione o capitale" aria-controls="cmCapitalList" autocomplete="off"></div>
+<div id="cmCapitalList" aria-label="Risultati della ricerca" hidden></div></div>
 <div class="cm-exact-frame" id="cmExactFrame">
 <div class="cm-exact-board" id="cmExactBoard">
-<div class="cm-tabs cm-rail" role="group" aria-label="Seleziona un continente"><button type="button" data-continent="Europa" aria-label="Meteo Europa" aria-pressed="true"><span class="cm-sr-only">Europa</span></button><button type="button" data-continent="Asia" aria-label="Meteo Asia" aria-pressed="false"><span class="cm-sr-only">Asia</span></button><button type="button" data-continent="Africa" aria-label="Meteo Africa" aria-pressed="false"><span class="cm-sr-only">Africa</span></button><button type="button" data-continent="America" aria-label="Meteo America" aria-pressed="false"><span class="cm-sr-only">America</span></button><button type="button" data-continent="Oceania" aria-label="Meteo Oceania" aria-pressed="false"><span class="cm-sr-only">Oceania</span></button></div><div id="cmMapScroll" class="cm-scroll"><div class="cm-map-stage" id="cmMapStage"><canvas id="cmMapCanvas" aria-hidden="true"></canvas><div id="cmPins"></div></div></div><aside class="cm-capital-side" id="cmSidePanel" aria-label="Capitali del continente"><div class="cm-side-heading"><strong id="cmSideTitle">CAPITALI EUROPEE</strong><button type="button" id="cmSideClose" aria-label="Chiudi capitali">×</button></div><div id="cmSideList" class="cm-side-list"></div></aside><div class="cm-stat-grid" aria-label="Estremi delle capitali monitorate"><div class="cm-stat cm-stat-cmHot" aria-label="Più calda"><div class="cm-stat-copy"><b>Più calda</b><small class="cm-stat-region">Europea</small><strong id="cmHotValue">—</strong><small id="cmHotCity"></small></div></div><div class="cm-stat cm-stat-cmCold" aria-label="Più fredda"><div class="cm-stat-copy"><b>Più fredda</b><small class="cm-stat-region">Europea</small><strong id="cmColdValue">—</strong><small id="cmColdCity"></small></div></div><div class="cm-stat cm-stat-cmRain" aria-label="Più piovosa"><div class="cm-stat-copy"><b>Più piovosa</b><small class="cm-stat-region">Europea</small><strong id="cmRainValue">—</strong><small id="cmRainCity"></small></div></div><div class="cm-stat cm-stat-cmSnow" aria-label="Più nevosa"><div class="cm-stat-copy"><b>Più nevosa</b><small class="cm-stat-region">Europea</small><strong id="cmSnowValue">—</strong><small id="cmSnowCity"></small></div></div><div class="cm-stat cm-stat-cmUpdated" aria-label="Aggiornato alle"><div class="cm-stat-copy"><b>Aggiornato alle</b><small class="cm-stat-time">Ora italiana</small><strong id="cmUpdatedValue">—</strong><small id="cmUpdatedCity"></small></div></div></div>
+<div class="cm-tabs cm-rail" role="group" aria-label="Seleziona un continente"><button type="button" data-continent="Europa" aria-label="Meteo Europa" aria-pressed="true"><span class="cm-sr-only">Europa</span></button><button type="button" data-continent="Asia" aria-label="Meteo Asia" aria-pressed="false"><span class="cm-sr-only">Asia</span></button><button type="button" data-continent="Africa" aria-label="Meteo Africa" aria-pressed="false"><span class="cm-sr-only">Africa</span></button><button type="button" data-continent="America" aria-label="Meteo America" aria-pressed="false"><span class="cm-sr-only">America</span></button><button type="button" data-continent="Oceania" aria-label="Meteo Oceania" aria-pressed="false"><span class="cm-sr-only">Oceania</span></button></div><div id="cmMapScroll" class="cm-scroll"><div class="cm-map-stage" id="cmMapStage"><canvas id="cmMapCanvas" aria-hidden="true"></canvas><div id="cmPins"></div></div></div><aside class="cm-capital-side" id="cmSidePanel" aria-label="Capitali del continente"><div class="cm-side-heading"><strong id="cmSideTitle">CAPITALI EUROPEE</strong><button id="cmSearchOpen" type="button" aria-expanded="false" aria-controls="cmSearchPopup" title="Cerca nazione o capitale" aria-label="Cerca nazione o capitale">⌕</button><button type="button" id="cmSideClose" aria-label="Chiudi capitali">×</button></div><div id="cmSideList" class="cm-side-list"></div></aside><div class="cm-stat-grid" aria-label="Estremi delle capitali monitorate"><div class="cm-stat cm-stat-cmHot" aria-label="Più calda"><div class="cm-stat-copy"><b>Più calda</b><small class="cm-stat-region">Europea</small><strong id="cmHotValue">—</strong><small id="cmHotCity"></small></div></div><div class="cm-stat cm-stat-cmCold" aria-label="Più fredda"><div class="cm-stat-copy"><b>Più fredda</b><small class="cm-stat-region">Europea</small><strong id="cmColdValue">—</strong><small id="cmColdCity"></small></div></div><div class="cm-stat cm-stat-cmRain" aria-label="Più piovosa"><div class="cm-stat-copy"><b>Più piovosa</b><small class="cm-stat-region">Europea</small><strong id="cmRainValue">—</strong><small id="cmRainCity"></small></div></div><div class="cm-stat cm-stat-cmSnow" aria-label="Più nevosa"><div class="cm-stat-copy"><b>Più nevosa</b><small class="cm-stat-region">Europea</small><strong id="cmSnowValue">—</strong><small id="cmSnowCity"></small></div></div><div class="cm-stat cm-stat-cmUpdated" aria-label="Aggiornato alle"><div class="cm-stat-copy"><b>Aggiornato alle</b><small class="cm-stat-time">Ora italiana</small><strong id="cmUpdatedValue">—</strong><small id="cmUpdatedCity"></small></div></div></div>
 </div></div>
 <div class="cm-exact-actions">
-<button id="cmFull" type="button" aria-label="Ingrandisci a schermo intero">⛶ Ingrandisci</button>
-<button id="cmSearchOpen" type="button" aria-expanded="false" aria-controls="cmSearchPopup">⌕ Cerca</button>
 <div class="cm-exact-zoom"><button type="button" id="cmMinus" aria-label="Riduci mappa" disabled>−</button><button type="button" id="cmPlus" aria-label="Ingrandisci mappa">+</button><button type="button" id="cmRefresh" aria-label="Aggiorna dati">↻</button></div>
 </div>
 <strong id="cmRegion" class="cm-sr-only">Europa · meteo attuale</strong>
 <div id="cmStatus" class="cm-sr-only" role="status">Caricamento delle condizioni attuali…</div>
 <button type="button" id="cmSideToggle" hidden></button>
-<div class="cm-search-wrap" id="cmSearchPopup" hidden>
-<div class="cm-search-line"><span aria-hidden="true">⌕</span><input id="cmSearch" type="search" placeholder="Cerca nazione o capitale" aria-label="Cerca nazione o capitale" aria-controls="cmCapitalList" autocomplete="off"></div>
-<div id="cmCapitalList" aria-label="Risultati della ricerca" hidden></div></div><div id="cmDetail" class="cm-detail" aria-live="polite" hidden></div><details class="cm-exact-sources"><summary>Fonti e dati</summary><p class="cm-summary-note">Gli estremi si riferiscono alle capitali monitorate: temperatura attuale, pioggia e neve previste nella giornata locale.</p><p class="cm-source">Tocca un simbolo per i dettagli oppure cerca una località. Usa + per ingrandire la mappa. Stime modellistiche attuali, non osservazioni di stazione. Fonte <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo</a> · Confini Natural Earth. Sfondo satellitare storico (dicembre 2004): <a href="https://portal.nccs.nasa.gov/datashare/astg/training/python/cartopy/background_images/" target="_blank" rel="noopener">NASA Blue Marble</a>, non mostra nuvole o neve attuali. Per alcuni Paesi con più capitali è mostrata una sola città.</p></details></section>
+<div id="cmDetail" class="cm-detail" aria-live="polite" hidden></div><details class="cm-exact-sources"><summary>Fonti e dati</summary><p class="cm-summary-note">Gli estremi si riferiscono alle capitali monitorate: temperatura attuale, pioggia e neve previste nella giornata locale.</p><p class="cm-source">Tocca un continente per il meteo attuale; tocca una capitale per i dettagli. Usa la lente nel titolo delle capitali per la ricerca. Stime modellistiche attuali, non osservazioni di stazione. Fonte <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo</a> · Confini Natural Earth. Sfondo satellitare storico (dicembre 2004): <a href="https://portal.nccs.nasa.gov/datashare/astg/training/python/cartopy/background_images/" target="_blank" rel="noopener">NASA Blue Marble</a>, non mostra nuvole o neve attuali. Per alcuni Paesi con più capitali è mostrata una sola città.</p></details></section>
 <script id="cm-map-engine">
 (()=>{
 'use strict';
@@ -866,7 +890,11 @@ function renderDashboard(){
   candidates.sort((a,b)=>(weather.get(a.id)[field]-weather.get(b.id)[field])*(descending?-1:1));
   const top=candidates[0],value=top?weather.get(top.id)[field]:null;
   $('cm'+key+'Value').textContent=valid(value)?(field==='temperature_2m'?Math.round(value):Math.round(value*10)/10).toLocaleString('it-IT')+unit:'—';
-  $('cm'+key+'City').textContent=top?(field!=='temperature_2m'&&value===0?'Nessuna prevista':top.city):'Non disponibile';
+  const city=$('cm'+key+'City'),cityName=top?(field!=='temperature_2m'&&value===0?'Nessuna prevista':top.city):'Non disponibile';
+  city.textContent=cityName;city.title=cityName;
+  city.classList.toggle('cm-city-long',cityName.length>9);
+  city.classList.toggle('cm-city-very-long',cityName.length>20);
+  city.classList.toggle('cm-city-empty',!top||(field!=='temperature_2m'&&value===0));
  };
  ext('Hot','temperature_2m',true,'°C');ext('Cold','temperature_2m',false,'°C');ext('Rain','rainToday',true,' mm');ext('Snow','snowToday',true,' cm');
  const c=cache.get(region);$('cmUpdatedValue').textContent=c&&c.good>0?new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'}).format(new Date(c.time)):'—';
@@ -874,14 +902,7 @@ function renderDashboard(){
 }
 function closeSide(){}
 function closeSearchPopup(){$('cmSearchPopup').hidden=true;$('cmSearchOpen').setAttribute('aria-expanded','false');}
-$('cmSearchOpen').addEventListener('click',()=>{const el=$('cmSearchPopup'),opening=el.hidden;el.hidden=!opening;$('cmSearchOpen').setAttribute('aria-expanded',String(opening));if(opening)$('cmSearch').focus();else closeSearch(true);});
-$('cmFull').addEventListener('click',async()=>{
- if(document.fullscreenElement){await document.exitFullscreen?.();return;}
- if(panel.classList.contains('cm-fullscreen-mode')){panel.classList.remove('cm-fullscreen-mode');renderMap();return;}
- if(panel.requestFullscreen){try{await panel.requestFullscreen();renderMap();return;}catch{}}
- panel.classList.add('cm-fullscreen-mode');renderMap();
-});
-document.addEventListener('fullscreenchange',()=>{renderMap();});
+$('cmSearchOpen').addEventListener('click',()=>{const el=$('cmSearchPopup'),opening=el.hidden;el.hidden=!opening;$('cmSearchOpen').setAttribute('aria-expanded',String(opening));if(opening){$('cmSearch').focus();}else closeSearch(true);});
 function status(){
  const c=cache.get(region),n=items().length,good=items().filter(a=>valid(weather.get(a.id)?.temperature_2m)&&valid(weather.get(a.id)?.weather_code)).length;
  $('cmStatus').textContent=pending.has(region)?'Aggiornamento delle capitali…':!c?'Caricamento delle condizioni attuali…':good===0?'Dati non disponibili. Tocca ↻ per riprovare.':good+' / '+n+' capitali · '+(good<n?'dati parziali · ':'')+'aggiornate alle '+new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'}).format(new Date(c.time))+' (ora italiana)';
@@ -912,7 +933,10 @@ async function load(force=false){
 }
 function choose(next){
  if(!active){active=true;drawContinentThumbs();}
- region=next;selected=null;zoom=1;closeSide();$('cmRegion').textContent=next+' · meteo attuale';closeSearch(true);showDetail(null);syncTabs();renderMap();status();load();
+ if(!bounds[next]||next==='Italia')return;
+ region=next;selected=null;zoom=1;closeSide();$('cmRegion').textContent=next+' · meteo attuale';closeSearch(true);closeSearchPopup();showDetail(null);syncTabs();
+ const map=$('cmMapScroll'),list=$('cmSideList');map.scrollLeft=0;map.scrollTop=0;list.scrollTop=0;
+ renderMap();status();load();
 }
 for(const b of panel.querySelectorAll('[data-continent]'))b.addEventListener('click',()=>choose(b.dataset.continent));
 $('cmSearch').addEventListener('input',renderList);
