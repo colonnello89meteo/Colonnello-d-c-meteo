@@ -1338,14 +1338,14 @@ setInterval(()=>{if(!document.hidden)refreshSea();},15*60*1000);
 
 </section>
 <section id="radar" class="page"><h2>Radar precipitazioni</h2><iframe title="Radar Windy" src="https://embed.windy.com/embed2.html?lat=45&lon=11&detailLat=45&detailLon=11&width=650&height=450&zoom=5&level=surface&overlay=radar&product=radar&menu=&message=true&marker=&calendar=now&pressure=&type=map&location=coordinates&metricWind=km%2Fh&metricTemp=%C2%B0C" style="width:100%;height:65vh;border:0" loading="lazy" allowfullscreen></iframe><p class="info">Radar Windy: osservazioni recenti e animazione secondo disponibilità e copertura. Le rilevazioni possono avere ritardi.</p><a href="https://www.windy.com/-Weather-radar-radar?radar" target="_blank" rel="noopener">Apri radar Windy a schermo intero</a></section>
-<section id="lungo" class="page"><h2>Analisi a lungo termine</h2><p id="adminStatus" role="status">Caricamento…</p><button class="action" id="loginToggle">🔐 Area amministratore</button><form id="loginForm" hidden><input id="email" type="email" placeholder="Email" required autocomplete="username"><input id="password" type="password" placeholder="Password" required autocomplete="current-password"><button class="action">Accedi</button></form><form id="editor" hidden><input id="titolo" placeholder="Titolo" maxlength="150" required><textarea id="testo" placeholder="Scrivi la tua analisi" maxlength="20000" rows="8" required></textarea><label for="foto">📷 Foto o mappa meteo (facoltativa)</label><input id="foto" type="file" accept="image/*"><img id="fotoPreview" hidden alt="Anteprima foto" style="width:100%;max-height:350px;object-fit:contain;border-radius:10px"><button class="action" type="button" id="removeFoto" hidden>Rimuovi foto</button><button class="action" id="publish">Pubblica</button><button class="action" type="button" id="cancelEdit">Annulla modifica</button><button class="action" type="button" id="logout">Esci</button></form><section id="visitAdmin" class="card" hidden aria-labelledby="visitAdminTitle">
-  <h2 id="visitAdminTitle">🔒 Visite giornaliere</h2>
+<section id="lungo" class="page"><h2>Analisi a lungo termine</h2><p id="adminStatus" role="status">Caricamento…</p><button class="action" id="loginToggle">🔐 Area amministratore</button><form id="loginForm" hidden><input id="email" type="email" placeholder="Email" required autocomplete="username"><input id="password" type="password" placeholder="Password" required autocomplete="current-password"><button class="action">Accedi</button></form><section id="visitAdmin" class="card" hidden aria-labelledby="visitAdminTitle">
+  <h2 id="visitAdminTitle">🔒 Statistiche del Colonnello</h2>
   <div class="visit-admin-head"><span id="visitDate"></span><button type="button" class="action" id="visitRefresh">↻ Aggiorna</button></div>
-  <div class="visit-total"><span>Aperture dell’app</span><strong id="visitAppCount">—</strong></div>
-  <div id="visitRows" aria-label="Visite alle sezioni"></div>
+  <div class="visit-total"><span>Utenti unici di oggi</span><strong id="visitAppCount">—</strong></div>
+  <h3>Accessi alle singole icone</h3><div id="visitRows" aria-label="Utenti unici per sezione"></div>
   <p id="visitStatus" role="status" class="muted">Caricamento…</p>
-  <p class="muted visit-note">Solo conteggi aggregati. Ogni apertura ripetuta di una sezione viene inclusa. I riquadri in Home sono contati una volta per visita alla Home, quando diventano visibili. Ora italiana.</p>
-</section><div id="posts"></div></section>
+  <p class="muted visit-note">Un accesso per utente Firebase al giorno, per app e per sezione. I riquadri senza apertura sono contati quando vengono visualizzati. Il conteggio riparte a mezzanotte (ora italiana).</p>
+</section><form id="editor" hidden><input id="titolo" placeholder="Titolo" maxlength="150" required><textarea id="testo" placeholder="Scrivi la tua analisi" maxlength="20000" rows="8" required></textarea><label for="foto">📷 Foto o mappa meteo (facoltativa)</label><input id="foto" type="file" accept="image/*"><img id="fotoPreview" hidden alt="Anteprima foto" style="width:100%;max-height:350px;object-fit:contain;border-radius:10px"><button class="action" type="button" id="removeFoto" hidden>Rimuovi foto</button><button class="action" id="publish">Pubblica</button><button class="action" type="button" id="cancelEdit">Annulla modifica</button><button class="action" type="button" id="logout">Esci</button></form><div id="posts"></div></section>
 
 
 
@@ -1799,7 +1799,7 @@ el('mmRank').addEventListener('toggle',()=>{if(el('mmRank').open)mmRankRefresh()
 el('mmRankRefresh').onclick=mmRankRefresh;
 if(window.mmDailyPayload)mmSync(window.mmDailyPayload());
 
-// Statistiche aggregate delle visite: nessuna identità, località o dato personale nei contatori.
+// Statistiche private: un documento giornaliero per UID Firebase, con soli indicatori booleani.
 const visitLabels=Object.freeze({
  app:'Aperture dell’app', home:'Home', radar:'Radar', lungo:'Lungo termine',
  oroscopo:'Oroscopo', tarocchi:'Tarocchi', frase:'Frase del Colonnello',
@@ -1817,7 +1817,7 @@ const visitLabels=Object.freeze({
 const visitNumber=new Intl.NumberFormat('it-IT');
 const visitDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 let visitAuthPromise=null,visitViewDay='',visitUnsubscribe=null,visitGeneration=0,visitActivePage=document.querySelector('.page.active')?.id||'home';
-const visitPending=[];
+const visitPending=new Map(),visitRecorded=new Set();
 let visitSending=false;
 async function visitEnsureAuth(){
  await auth.authStateReady();
@@ -1827,25 +1827,34 @@ async function visitEnsureAuth(){
 }
 function recordVisit(key){
  if(!Object.hasOwn(visitLabels,key)||document.visibilityState==='hidden')return;
- if(auth.currentUser?.uid===uid)return; // Il proprietario non altera le statistiche.
- visitPending.push({day:visitDay(),key});
+ if(auth.currentUser?.uid===uid)return;
+ const day=visitDay(), userId=auth.currentUser?.uid;
+ if(userId&&visitRecorded.has(userId+'|'+day+'|'+key))return;
+ visitPending.set(day+'|'+key,{day,key});
  void flushVisits();
 }
 async function flushVisits(){
- if(visitSending||!visitPending.length)return;
+ if(visitSending||!visitPending.size)return;
  visitSending=true;
+ const events=[...visitPending.values()];visitPending.clear();
  try{
   const user=await visitEnsureAuth();
-  const events=visitPending.splice(0);
   if(user.uid===uid)return;
-  // Incremento atomico: non legge il contatore e non sovrascrive le visite concorrenti.
-  // Non si ritenta manualmente una scrittura dall'esito incerto: potrebbero esserci duplicati.
+  // Scritture idempotenti: un campo true per ogni sezione, senza incrementi ripetibili.
+  const byDay=new Map();
   for(const {day,key} of events){
-   void setDoc(doc(db,'appVisits',day,'sections',key),{count:increment(1)},{merge:true})
-    .catch(e=>console.warn('Visita non registrata:',e.code||e.message));
+   if(visitRecorded.has(user.uid+'|'+day+'|'+key))continue;
+   if(!byDay.has(day))byDay.set(day,{app:true});
+   byDay.get(day)[key]=true;
   }
- }catch(e){visitPending.length=0;console.warn('Statistiche visite:',e.code||e.message);}
- finally{visitSending=false;if(visitPending.length)void flushVisits();}
+  for(const [day,flags] of byDay){
+   try{
+    await setDoc(doc(db,'appDailyUsers',day,'users',user.uid),flags,{merge:true});
+    for(const key of Object.keys(flags))visitRecorded.add(user.uid+'|'+day+'|'+key);
+   }catch(e){console.warn('Accesso non registrato:',e.code||e.message);}
+  }
+ }catch(e){console.warn('Statistiche accessi:',e.code||e.message);}
+ finally{visitSending=false;if(visitPending.size)void flushVisits();}
 }
 function visitClearPanel(){
  el('visitRows').replaceChildren();el('visitDate').textContent='';el('visitAppCount').textContent='—';el('visitStatus').textContent='';
@@ -1876,7 +1885,7 @@ function visitStartPanel(force=false){
  el('visitDate').textContent=day.split('-').reverse().join('/')+' · oggi';
  el('visitStatus').textContent='Caricamento conteggi…';
  const generation=visitGeneration;
- visitUnsubscribe=onSnapshot(collection(db,'appVisits',day,'sections'),{includeMetadataChanges:true},snap=>{
+ visitUnsubscribe=onSnapshot(collection(db,'appDailyUsers',day,'users'),{includeMetadataChanges:true},snap=>{
   if(generation!==visitGeneration||auth.currentUser?.uid!==uid||!admin)return;
   if(snap.metadata.fromCache){el('visitStatus').textContent='In attesa dei dati dal server…';return;}
   if(visitDay()!==day){visitStartPanel(true);return;}
@@ -1895,7 +1904,7 @@ function visitStartPanel(force=false){
 }
 el('visitRefresh').onclick=()=>visitStartPanel(true);
 onAuthStateChanged(auth,()=>visitStartPanel());
-setInterval(()=>{if(visitViewDay&&visitViewDay!==visitDay())visitStartPanel(true);},15000);
+
 // Riquadri Home: rileva la presenza sullo schermo per 700 ms, una volta per accesso.
 const visitStaticTargets=[
  ['.current-temp-row','attuale'],['#forecast','previsioni'],['#modelTitle','modelli'],
@@ -1934,7 +1943,7 @@ if('IntersectionObserver' in window){
 }
 window.addEventListener('scroll',visitCheckStatic,{passive:true});
 window.addEventListener('resize',visitCheckStatic);
-document.addEventListener('visibilitychange',()=>{visitCheckStatic();if(document.visibilityState==='visible'&&visitViewDay!==visitDay())visitStartPanel();});
+
 document.querySelectorAll('nav button[data-page]').forEach(button=>button.addEventListener('click',()=>{
  const next=button.dataset.page;if(next===visitActivePage)return;
  visitActivePage=next;recordVisit(next);
@@ -1953,7 +1962,25 @@ document.querySelectorAll('#meteocielModels .model-link').forEach((a,i)=>a.addEv
 const visitContinents={Europa:'europa',Asia:'asia',Africa:'africa',America:'america',Oceania:'oceania'};
 document.querySelectorAll('#meteoCinqueContinenti [data-continent]').forEach(b=>b.addEventListener('click',()=>recordVisit(visitContinents[b.dataset.continent])));
 el('forecast').addEventListener('toggle',event=>{if(event.target.tagName==='DETAILS'&&event.target.open&&visitActivePage==='home')recordVisit('orario');},true);
-function visitStartApp(){recordVisit('app');recordVisit(visitActivePage);visitCheckStatic();}
+let visitTrackingDay='';
+function visitStartApp(){
+ if(document.visibilityState==='hidden')return;
+ const day=visitDay();
+ if(visitTrackingDay!==day){
+  visitTrackingDay=day;visitRecorded.clear();visitResetStatic();
+ }
+ recordVisit('app');recordVisit(visitActivePage);visitCheckStatic();
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'){
+  visitStartApp();if(visitViewDay!==visitDay())visitStartPanel();
+ }else visitCheckStatic();
+});
+window.addEventListener('online',visitStartApp);
+setInterval(()=>{
+ if(visitViewDay&&visitViewDay!==visitDay())visitStartPanel(true);
+ if(document.visibilityState==='visible')visitStartApp();
+},30000);
 if(document.visibilityState==='hidden'){
  const start=()=>{if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',start);visitStartApp();}};
  document.addEventListener('visibilitychange',start);
