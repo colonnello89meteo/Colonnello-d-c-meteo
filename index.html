@@ -1363,18 +1363,17 @@ setInterval(()=>{if(!document.hidden)refreshSea();},15*60*1000);
     <button id="sismaRefresh" type="button" aria-label="Aggiorna terremoti">↻ Aggiorna</button>
     <button id="sismaNear" type="button">⌖ Distanza da me</button>
   </div>
-  <input id="sismaSearch" type="search" placeholder="Cerca zona tra le scosse" aria-label="Cerca zona tra le scosse" autocomplete="off">
   <div class="sisma-listhead"><strong id="sismaTitle">ULTIME SCOSSE</strong><small id="sismaCount"></small></div>
   <p id="sismaStatus" role="status" aria-live="polite">Caricamento dei dati sismici…</p>
   <div id="sismaEvents"></div>
   <div class="sisma-map-wrap" hidden>
     <div class="sisma-map-head"><strong id="sismaMapTitle"></strong><button id="sismaClose" type="button" aria-label="Chiudi mappa">✕</button></div>
-    <div id="sismaMap" aria-label="Mappa satellitare dell'epicentro"></div><button id="sismaExpand" type="button" aria-pressed="false" aria-label="Ingrandisci mappa">⛶</button>
+    <div id="sismaMap" aria-label="Mappa geografica dell'epicentro"></div><button id="sismaExpand" type="button" aria-pressed="false" aria-label="Ingrandisci mappa">⛶</button>
     <div id="sismaMapMessage" hidden>Mappa interattiva non disponibile.</div>
-    <a id="sismaMapSource" target="_blank" rel="noopener">Scheda evento</a>
+    <div class="sisma-map-links"><a id="sismaMapSource" target="_blank" rel="noopener">Scheda evento</a><a id="sismaMapExternal" target="_blank" rel="noopener">Apri mappa ↗</a></div>
   </div>
   <button id="sismaMore" type="button" hidden>Mostra altre scosse</button>
-  <p class="sisma-source"><a href="https://terremoti.ingv.it/" target="_blank" rel="noopener">INGV</a> · <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> · Immagine satellitare storica NASA Blue Marble</p>
+  <p class="sisma-source"><a href="https://terremoti.ingv.it/" target="_blank" rel="noopener">INGV</a> · <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a> · <a href="https://www.emsc-csem.org/" target="_blank" rel="noopener">EMSC</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</p>
   <p class="sisma-note">Italia ed Europa: aree geografiche indicative, comprese le zone limitrofe. I dati dei cataloghi possono essere rivisti e non sono previsioni né allerte sismiche. Orari italiani.</p>
 </section>
 <style id="sisma-style">
@@ -1382,7 +1381,8 @@ setInterval(()=>{if(!document.hidden)refreshSea();},15*60*1000);
 #cdSisma .sisma-map-wrap{margin:5px 0 9px}
 #cdSisma .sisma-map-head{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:7px 9px;font-size:12px;color:#eac16c}
 #cdSisma .sisma-map-head button{padding:5px 10px}
-#cdSisma #sismaMapSource{display:block;color:#eac16c;padding:7px 9px;font-size:11px}
+#cdSisma .sisma-map-links{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 8px}
+#cdSisma .sisma-map-links a{display:block;color:#eac16c;padding:8px 2px;font-size:12px;font-weight:700}
 #cdSisma .sisma-event[aria-expanded=true]{background:#222b36}
 #cdSisma .sisma-event .sisma-time::after{content:"  ›";color:#eac16c;font-size:15px}
 
@@ -1390,12 +1390,14 @@ setInterval(()=>{if(!document.hidden)refreshSea();},15*60*1000);
 #cdSisma h2{color:#eac16c;font-size:clamp(16px,4.6vw,22px);font-weight:850;margin:1px 0 4px;text-align:center;letter-spacing:.55px}
 #cdSisma .sisma-sub{text-align:center;color:#b8c5d3;font-size:12px;margin:0 0 12px}
 #cdSisma .sisma-map-wrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid #444d54;background:#07101c;isolation:isolate}
-#sismaMap{height:clamp(155px,40vw,235px);background:#07101c;z-index:0;max-width:100%;font-family:inherit}
+#sismaMap{height:clamp(285px,76vw,420px);background:#e5e9e5;z-index:0;max-width:100%;font-family:inherit;color-scheme:light;color:#152436}
+#cdSisma .leaflet-tile{filter:none;opacity:1}
+#cdSisma .sisma-epicenter-label{font-size:12px;font-weight:800;color:#10151d;background:#fff;border:2px solid #263648;border-radius:6px;box-shadow:0 2px 6px #0005}
 #cdSisma .sisma-satellite{filter:brightness(.72) saturate(.78)}
 #cdSisma .sisma-luminous{filter:drop-shadow(0 0 3px currentColor)}
 #cdSisma .leaflet-control-zoom a{background:#151b24;color:#fff;border-color:#516071}
-#cdSisma .leaflet-control-attribution{font-size:9px;background:#10151dcc;color:#ddd}
-#cdSisma .leaflet-control-attribution a{color:#eac16c}
+#cdSisma .leaflet-control-attribution{font-size:10px;background:#fffffff0;color:#253448}
+#cdSisma .leaflet-control-attribution a{color:#174a72}
 #cdSisma .leaflet-popup-content-wrapper,#cdSisma .leaflet-popup-tip{background:#172231;color:#fff}
 #cdSisma .leaflet-popup-content a{color:#eac16c}
 #cdSisma #sismaMapMessage{padding:8px;background:#10151ddd;font-size:11px;color:#ddd}
@@ -1408,7 +1410,6 @@ setInterval(()=>{if(!document.hidden)refreshSea();},15*60*1000);
 #cdSisma .sisma-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 9px}
 #cdSisma .sisma-controls label{font-size:11px;display:flex;align-items:center;gap:4px;color:#bdc9d6}
 #cdSisma select{font-size:12px;padding:8px 4px}
-#cdSisma #sismaSearch{display:block;width:100%;padding:10px;font-size:14px;box-sizing:border-box;margin-bottom:8px}
 #cdSisma .sisma-listhead{display:flex;align-items:baseline;justify-content:space-between;gap:5px;color:#eac16c;font-size:13px;font-weight:700}
 #cdSisma .sisma-listhead small{font-weight:500;color:#bdc9d6;text-align:right}
 #cdSisma #sismaStatus{font-size:11px;color:#bdc9d6;margin:5px 0 8px;line-height:1.4}
@@ -2937,7 +2938,7 @@ resetDay();
 const root=document.getElementById('cdSisma'),panel=document.getElementById('sismaPanel');if(!root||!panel)return;
 const el=id=>document.getElementById(id);
 const bounds={Italia:[[35,6],[48,19]],Europa:[[34,-25],[72,45]],Mondo:[[-70,-180],[80,180]]};
-let area='Italia', events=[], map=null, layer=null, selected=null, limit=3, position=null, sequence=0, controller=null, initialized=false, visible=false, source='', fetchedAt=null;
+let area='Italia', events=[], map=null, layer=null, tiles=null, selected=null, limit=3, position=null, sequence=0, controller=null, initialized=false, visible=false, source='', fetchedAt=null;
 const number=v=>v===null||v===undefined||String(v).trim()===''?NaN:Number(v);
 const magColor=m=>m>=6?'#ff6262':m>=4?'#ffa35c':'#f0d56f';
 const fmtMag=m=>Number.isFinite(m)?m.toFixed(1):'—';
@@ -2960,6 +2961,16 @@ function parseUSGS(data){
  return {id:'usgs-'+f.id,lat:number(c[1]),lon:number(c[0]),depth:number(c[2]),mag:number(p.mag),time:number(p.time),name:p.place||'Epicentro',url:typeof p.url==='string'&&p.url.startsWith('https://earthquake.usgs.gov/')?p.url:'https://earthquake.usgs.gov/earthquakes/map/',provider:'USGS'};
  }).filter(valid);
 }
+function parseEMSC(data){
+ const features=Array.isArray(data.features)?data.features:data.type==='Feature'?[data]:null;
+ if(!features)throw Error('Formato EMSC non valido');
+ return features.map(f=>{
+  const p=f.properties||{},c=f.geometry?.coordinates||[];
+  const id=p.unid||f.id||p.source_id||'';
+  const dt=String(p.time||'');
+  return {id:'emsc-'+id,lat:number(p.lat??c[1]),lon:number(p.lon??c[0]),depth:number(p.depth),mag:number(p.mag),time:Date.parse(/(?:Z|[+-]\d\d:\d\d)$/i.test(dt)?dt:dt+'Z'),name:p.flynn_region||'Epicentro',url:'https://www.seismicportal.eu/fdsnws/event/1/query?format=json&eventid='+encodeURIComponent(id),provider:'EMSC',eventType:p.evtype};
+ }).filter(q=>valid(q)&&(!q.eventType||['ke','se','de','earthquake'].includes(String(q.eventType).toLowerCase())));
+}
 async function request(url,signal,type){
  const response=await fetch(url,{signal,cache:'no-store'});
  if(response.status===204)return type==='text'?'':{features:[]};
@@ -2968,10 +2979,13 @@ async function request(url,signal,type){
 }
 function mapInit(){
  if(map)return;
- if(!window.L||!window.colonnelloSismaSatellite){el('sismaMapMessage').hidden=false;root.querySelector('.sisma-map-wrap').classList.add('sisma-unavailable');return;}
+ if(!window.L){el('sismaMapMessage').hidden=false;root.querySelector('.sisma-map-wrap').classList.add('sisma-unavailable');return;}
  try{
- map=L.map('sismaMap',{crs:L.CRS.EPSG4326,minZoom:0,maxZoom:8,zoomSnap:.25,zoomDelta:.5,maxBounds:[[-90,-180],[90,180]],maxBoundsViscosity:1,scrollWheelZoom:false,attributionControl:true});
- L.imageOverlay(window.colonnelloSismaSatellite,[[-90,-180],[90,180]],{className:'sisma-satellite',interactive:false,attribution:'NASA Blue Marble'}).addTo(map);
+ map=L.map('sismaMap',{minZoom:2,maxZoom:18,scrollWheelZoom:false,attributionControl:true});
+ tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · <a href="https://www.openstreetmap.org/fixthemap">Segnala errore</a>',referrerPolicy:'strict-origin-when-cross-origin'});
+ tiles.on('tileerror',()=>{el('sismaMapMessage').textContent='Alcune parti della mappa non sono disponibili. Puoi usare Apri mappa.';el('sismaMapMessage').hidden=false;});
+ tiles.on('loading',()=>{el('sismaMapMessage').hidden=true;});
+ tiles.addTo(map);
  layer=L.layerGroup().addTo(map);map.attributionControl.setPrefix(false);
  const zoom=document.createElement('span');zoom.textContent='ZOOM';zoom.style.cssText='font-size:10px;font-weight:700;color:white;background:#151b24;display:block;text-align:center;padding:3px';map.zoomControl.getContainer()?.prepend(zoom);
  root.querySelector('.sisma-map-wrap').classList.remove('sisma-unavailable');el('sismaMapMessage').hidden=true;
@@ -2983,7 +2997,7 @@ function popup(q){
  link.textContent='Scheda '+q.provider;link.href=q.url;link.target='_blank';link.rel='noopener';b.append(t,detail,link);return b;
 }
 function closeMap(){
- selected=null;wrap.hidden=true;root.append(wrap);
+ selected=null;wrap.hidden=true;root.append(wrap);wrap.classList.remove('sisma-expanded');el('sismaExpand').setAttribute('aria-pressed','false');el('sismaExpand').setAttribute('aria-label','Ingrandisci mappa');el('sismaExpand').textContent='⛶';
  root.querySelectorAll('.sisma-event[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'));
  if(layer)layer.clearLayers();
 }
@@ -2991,27 +3005,25 @@ function showEvent(q,btn){
  selected=q;btn.after(wrap);wrap.hidden=false;btn.setAttribute('aria-expanded','true');
  el('sismaMapTitle').textContent='Epicentro · M '+fmtMag(q.mag)+' · '+q.name;
  const link=el('sismaMapSource');link.href=q.url;link.textContent='Scheda '+q.provider+' ↗';
+ el('sismaMapExternal').href='https://www.openstreetmap.org/?mlat='+q.lat+'&mlon='+q.lon+'#map=9/'+q.lat+'/'+q.lon;
  mapInit();
  if(map){
   map.invalidateSize();
   layer.clearLayers();
-  map.setView([q.lat,q.lon],5,{animate:false});
+  map.setView([Math.max(-85,Math.min(85,q.lat)),q.lon],9,{animate:false});
+  requestAnimationFrame(()=>{if(selected?.id===q.id&&!wrap.hidden)map.invalidateSize({pan:false});});
   const color=magColor(q.mag);
-  L.circleMarker([q.lat,q.lon],{radius:15,color,weight:1,fill:false,interactive:false}).addTo(layer);
-  L.circleMarker([q.lat,q.lon],{radius:8,color,weight:2,fillColor:color,fillOpacity:.65}).addTo(layer).bindPopup(()=>popup(q));
+  L.circleMarker([q.lat,q.lon],{radius:21,color:'#a52329',weight:3,fill:false,interactive:false}).addTo(layer);
+  L.circleMarker([q.lat,q.lon],{radius:10,color:'#69202a',weight:2,fillColor:color,fillOpacity:1}).addTo(layer).bindPopup(()=>popup(q)).bindTooltip('M '+fmtMag(q.mag),{permanent:true,direction:'top',offset:[0,-22],className:'sisma-epicenter-label'}).openTooltip();
  }
 }
 function selectEvent(q,btn){
  const wasSelected=selected?.id===q.id;
  closeMap();
- if(!wasSelected)showEvent(q,btn);
-}
-function filtered(){
- const term=el('sismaSearch').value.trim().toLocaleLowerCase('it');
- return events.filter(q=>!term||q.name.toLocaleLowerCase('it').includes(term));
+ if(!wasSelected){showEvent(q,btn);requestAnimationFrame(()=>wrap.scrollIntoView({block:'nearest',behavior:'smooth'}));}
 }
 function render(){
- const list=filtered(), container=el('sismaEvents'), previous=selected?.id;closeMap();container.replaceChildren();
+ const list=events, container=el('sismaEvents'), previous=selected?.id;closeMap();container.replaceChildren();
  el('sismaTitle').textContent='ULTIME SCOSSE · '+area.toUpperCase();el('sismaCount').textContent=list.length+' eventi';
  for(const q of list.slice(0,limit)){
  const btn=document.createElement('button');btn.type='button';btn.className='sisma-event';btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-label',q.name+' · Mostra mappa epicentro');
@@ -3022,33 +3034,46 @@ function render(){
  btn.append(m,p,t);btn.addEventListener('click',()=>selectEvent(q,btn));container.append(btn);if(previous===q.id)showEvent(q,btn);
  }
  el('sismaMore').hidden=list.length<=limit;
- if(!list.length){const p=document.createElement('p');p.className='sisma-detail';p.textContent=events.length?'Nessuna scossa corrisponde alla ricerca.':fetchedAt?'Nessuna scossa con magnitudo superiore a 2,0 nel catalogo per questo periodo.':'';container.append(p);}
+ if(!list.length){const p=document.createElement('p');p.className='sisma-detail';p.textContent=fetchedAt?'Nessuna scossa con magnitudo superiore a 2,0 nel catalogo per questo periodo.':'';container.append(p);}
 }
 async function refresh(){
  if(controller)controller.abort();controller=new AbortController();const signal=controller.signal,n=++sequence,region=area,h=Number(el('sismaPeriod').value),start=new Date(Date.now()-h*3600000);
- const timeout=setTimeout(()=>controller&&n===sequence&&controller.abort(),22000);
+ const timeout=setTimeout(()=>controller&&n===sequence&&controller.abort(),29000);
  el('sismaStatus').textContent='Aggiornamento dati sismici…';
  el('sismaRefresh').disabled=true;
  try{
  let result,provider;
- if(region==='Italia'){
- const p=new URLSearchParams({format:'text',starttime:start.toISOString().slice(0,19),minlatitude:'35',maxlatitude:'48',minlongitude:'6',maxlongitude:'19',minmagnitude:'2',orderby:'time'});
- try{
- // Limit the primary request so the international fallback has time to respond.
- const primary=new AbortController(), primaryTimeout=setTimeout(()=>primary.abort(),8500);
- const cancel=()=>primary.abort();signal.addEventListener('abort',cancel,{once:true});
- try{result=parseINGV(await request('https://webservices.ingv.it/fdsnws/event/1/query?'+p,primary.signal,'text'));provider='INGV';}finally{clearTimeout(primaryTimeout);signal.removeEventListener('abort',cancel);}
- }catch(e){if(signal.aborted)throw e;}
+ const regionalParams=new URLSearchParams({starttime:start.toISOString().slice(0,19),minmagnitude:'2',orderby:'time'});
+ if(region!=='Mondo'){
+  const b=bounds[region];
+  regionalParams.set('minlatitude',b[0][0]);regionalParams.set('maxlatitude',b[1][0]);
+  regionalParams.set('minlongitude',b[0][1]);regionalParams.set('maxlongitude',b[1][1]);
  }
- if(!provider){
- const feed=h===24?'all_day':'all_week';
- result=parseUSGS(await request('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/'+feed+'.geojson',signal,'json'));
- provider='USGS';
+ async function limited(url,type,parse){
+  const primary=new AbortController(),timer=setTimeout(()=>primary.abort(),8500);
+  const cancel=()=>primary.abort();signal.addEventListener('abort',cancel,{once:true});
+  if(signal.aborted)primary.abort();
+  try{return parse(await request(url,primary.signal,type));}finally{clearTimeout(timer);signal.removeEventListener('abort',cancel);}
+ }
+ if(region==='Italia'){
+  const p=new URLSearchParams(regionalParams);p.set('format','text');
+  try{result=await limited('https://webservices.ingv.it/fdsnws/event/1/query?'+p,'text',parseINGV);provider='INGV';}catch(e){if(signal.aborted)throw e;}
+ }
+ if(!provider&&region!=='Mondo'){
+  const p=new URLSearchParams(regionalParams);p.set('format','json');
+  try{result=await limited('https://www.seismicportal.eu/fdsnws/event/1/query?'+p,'json',parseEMSC);provider='EMSC';}catch(e){if(signal.aborted)throw e;}
+ }
+ if(!provider||(region==='Europa'&&!result.length)){
+  const feed=h===24?'all_day':'all_week';
+  try{
+   const alternative=parseUSGS(await request('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/'+feed+'.geojson',signal,'json'));
+   if(!provider||alternative.some(q=>q.time>=start.getTime()&&within(q.lat,q.lon,region))){result=alternative;provider='USGS';}
+  }catch(e){if(!provider||signal.aborted)throw e;}
  }
  if(n!==sequence)return;
  events=result.filter(q=>q.mag>2&&q.time>=start.getTime()&&within(q.lat,q.lon,region)).sort((a,b)=>b.time-a.time);
  source=provider;fetchedAt=Date.now();render();
- el('sismaStatus').textContent='Aggiornato alle '+formatTime(fetchedAt)+' · '+source+(region==='Italia'&&source==='USGS'?' (fonte alternativa; copertura locale più limitata)':'');
+ el('sismaStatus').textContent='Aggiornato alle '+formatTime(fetchedAt)+' · '+source+(region!=='Mondo'&&source==='USGS'?' (fonte alternativa; copertura locale più limitata)':'');
  }catch(e){
  if(n!==sequence)return;
  render();el('sismaStatus').textContent='Dati non disponibili. '+(fetchedAt?'Ultimo aggiornamento '+formatDate(fetchedAt)+' '+formatTime(fetchedAt)+' · '+source+'. ':'')+'Riprova tra poco.';
@@ -3060,10 +3085,9 @@ function init(){
 function change(){
  closeMap();events=[];fetchedAt=null;source='';limit=3;render();if(!initialized)init();else refresh();
 }
-root.querySelectorAll('[data-sisma-area]').forEach(btn=>btn.addEventListener('click',()=>{if(area===btn.dataset.sismaArea)return;area=btn.dataset.sismaArea;root.querySelectorAll('[data-sisma-area]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));change();}));
+root.querySelectorAll('[data-sisma-area]').forEach(btn=>btn.addEventListener('click',()=>{if(area===btn.dataset.sismaArea){refresh();return;}area=btn.dataset.sismaArea;root.querySelectorAll('[data-sisma-area]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));change();}));
 el('sismaPeriod').addEventListener('change',change);
 el('sismaRefresh').addEventListener('click',()=>{if(!initialized)init();else refresh();});
-el('sismaSearch').addEventListener('input',()=>{limit=3;render();});
 el('sismaMore').addEventListener('click',()=>{limit+=15;render();});
 el('sismaNear').addEventListener('click',()=>{
  if(!navigator.geolocation){el('sismaNear').textContent='Posizione non disponibile';return;}
