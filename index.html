@@ -1869,7 +1869,7 @@ function visitPaint(counts){
  el('visitAppCount').textContent=visitNumber.format(counts.app||0);
  const fragment=document.createDocumentFragment();
  for(const [key,label] of Object.entries(visitLabels)){
-  if(key==='app')continue;
+  if(['app','home','aria','soleLuna','mariVenti','memory','parole','luogo','gfs','ecmwf','differenze'].includes(key))continue;
   const row=document.createElement('div');row.className='visit-row';
   const name=document.createElement('span');name.textContent=label;
   const number=document.createElement('strong');number.textContent=visitNumber.format(counts[key]||0);
