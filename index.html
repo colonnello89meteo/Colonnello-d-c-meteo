@@ -1824,7 +1824,7 @@ const snowLevelMarkup=wetHours.length?`<span class="forecast-snow-level" title="
 const rows=h.time.map((t,j)=>{
 if(!t.startsWith(date+"T"))return "";
 const code=h.weather_code[j];
-const symbol=premiumWeatherIcon(code,h.is_day[j],h.wind_speed_10m?.[j],h.wind_direction_10m?.[j],true);
+const symbol=icon(code,h.is_day[j],h.wind_speed_10m?.[j]);
 const rain=h.rain?.[j]==null?"—":(h.rain[j]+(h.showers?.[j]??0)).toFixed(1);
 const snow=h.snowfall[j]==null?"—":h.snowfall[j].toFixed(1);
 return `<tr style="border-bottom:1px solid #345c7b">
@@ -1842,7 +1842,7 @@ return `<details style="background:#102742;border:1px solid #345c7b;border-radiu
 <summary class="forecast-summary">
 <span class="forecast-date"><b>${i===0?"OGGI":i===1?"DOMANI":new Date(date+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short"}).replace(".","").toUpperCase()}</b><small>${new Date(date+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short"})}</small></span>
 <span class="daily-amounts">${amounts}</span>
-<span class="forecast-symbol" title="${describe(d.daily.weather_code[i])}">${premiumWeatherIcon(d.daily.weather_code[i],1,forecastWind,forecastDirection)}</span>
+<span class="forecast-symbol" title="${describe(d.daily.weather_code[i])}">${icon(d.daily.weather_code[i],1,forecastWind)}</span>
 <span class="forecast-min"><small class="forecast-temp-label">MIN</small>${d.daily.temperature_2m_min[i]==null?"—":Math.round(d.daily.temperature_2m_min[i])+"°"}</span><span class="forecast-gradient" aria-hidden="true"></span><span class="forecast-max"><small class="forecast-temp-label">MAX</small>${d.daily.temperature_2m_max[i]==null?"—":Math.round(d.daily.temperature_2m_max[i])+"°"}</span>
 <span class="click-hint" aria-hidden="true">Clicca qui ›</span>
 <span class="forecast-reliability" title="Indice indicativo basato sulla distanza temporale, non una probabilità verificata"><span>Attendibilità stimata</span><span class="reliability-track" aria-hidden="true"><i style="width:${[95,90,85,75,65][i]??65}%;background:${i<3?'#65c88a':i===3?'#e6c45b':'#ed9a50'}"></i></span><b style="color:${i<3?'#65c88a':i===3?'#e6c45b':'#ed9a50'}">${[95,90,85,75,65][i]??65}%</b></span>
