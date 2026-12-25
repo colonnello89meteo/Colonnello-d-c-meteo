@@ -803,7 +803,7 @@ body[data-col-weather] #colChristmasWeather{display:block}
       <div><span class="quota-level-icon">🌡️</span><span>ZERO TERMICO</span><strong id="quotaZero">—</strong></div>
       <div><span class="quota-level-icon">❄️</span><span>QUOTA NEVE STIMATA</span><strong id="quotaSnow">—</strong></div>
     </div>
-    <p class="quota-note">Stime modellistiche Open-Meteo a quote ipotetiche sulla stessa località, anche sotto la quota del terreno. In caso di precipitazioni, fase e quota neve sono indicative (circa 300 m sotto lo zero termico); possibili differenze rispetto alle condizioni reali. Min e max riferite all'intera giornata.</p>
+    <p class="quota-note">Stime modellistiche Open-Meteo a quote ipotetiche sulla stessa località, anche sotto la quota del terreno. In caso di precipitazioni, fase e quota neve sono indicative (circa 300 m sotto lo zero termico); possibili differenze rispetto alle condizioni reali. Precipitazioni riferite all’ora selezionata: neve fresca in cm e pioggia in mm, secondo il modello. Min e max riferite all'intera giornata.</p>
     <button class="action quota-refresh" type="button" id="quotaRefresh">↻ Aggiorna previsione</button>
   </div>
 </details>
@@ -2858,11 +2858,18 @@ function labelCode(code){
 }
 function getCondition(a,z,snowline){
   if(!a)return {code:null,label:'Dati non disponibili'};
-  if(Number.isFinite(a.precip)&&a.precip>=0.1&&Number.isFinite(snowline)){
-    if(z>snowline+100)return {code:71,label:'Neve stimata'};
-    if(z<snowline-100)return {code:61,label:'Pioggia stimata'};
-    return {code:71,label:'Pioggia o neve mista'};
+  const snow=Number.isFinite(a.snow)?Math.max(0,a.snow):null;
+  const liquid=Number.isFinite(a.rain)&&Number.isFinite(a.showers)?Math.max(0,a.rain+a.showers):null;
+  if(snow!==null&&snow>0){
+    if(liquid!==null&&liquid>=0.1)return {code:71,label:'Pioggia o neve mista'};
+    return {code:71,label:'Neve prevista'};
   }
+  if(Number.isFinite(a.precip)&&a.precip>0){
+    if(snow===null&&Number.isFinite(snowline)&&z>snowline+100)return {code:71,label:'Neve stimata'};
+    if(snow===0&&((a.code>=71&&a.code<=77)||a.code===85||a.code===86))return {code:71,label:'Fiocchi senza accumulo'};
+    return {code:[56,57,66,67].includes(a.code)?a.code:61,label:'Pioggia prevista'};
+  }
+  if((a.code>=71&&a.code<=77)||a.code===85||a.code===86)return {code:a.code,label:'Fiocchi senza accumulo'};
   return {code:Number.isFinite(a.code)?a.code:null,label:Number.isFinite(a.code)?labelCode(a.code):'Condizioni non disponibili'};
 }
 function iconHtml(code){
@@ -2893,15 +2900,15 @@ function render(){
     const z=levels[i],a=points[i],cond=getCondition(a,z,snowline);
     const row=document.createElement('article');row.className='quota-row';row.dataset.level=String(z);
     const alt=document.createElement('div');alt.className='quota-alt';const title=document.createElement('strong');title.textContent=z+' m';
-    const detail=document.createElement('small');const snowy=cond.label==='Neve stimata'||cond.label==='Neve';
+    const detail=document.createElement('small');const snowy=['Neve stimata','Neve prevista','Fiocchi senza accumulo'].includes(cond.label);
     const mixed=cond.label==='Pioggia o neve mista';
     const snow=Number.isFinite(a?.snow)?a.snow:null;
     const liquid=Number.isFinite(a?.rain)&&Number.isFinite(a?.showers)?a.rain+a.showers:null;
     detail.textContent=cond.label;
     if(snowy||mixed){
-      detail.textContent+=' · '+(snow===null?'Neve N/D':fmt(snow,1)+' cm');
+      detail.textContent+=' · '+(snow===null?'Neve N/D':snow>0&&snow<0.1?'< 0,1 cm':fmt(snow,1)+' cm');
       if(mixed&&liquid!==null&&liquid>0)detail.textContent+=' · '+fmt(liquid,1)+' mm';
-    }else if(Number.isFinite(a?.precip)&&a.precip>=0.1){detail.textContent+=' · '+fmt(a.precip,1)+' mm';}
+    }else if(Number.isFinite(a?.precip)&&a.precip>0){const amount=liquid!==null&&liquid>0?liquid:a.precip;detail.textContent+=' · '+(amount<0.1?'< 0,1':fmt(amount,1))+' mm';}
     alt.append(title,detail);
     const ico=document.createElement('div');ico.className='quota-icon';ico.setAttribute('aria-hidden','true');ico.innerHTML=iconHtml(cond.code);
     const temperature=document.createElement('div');temperature.className='quota-temperature';const t=document.createElement('strong');
