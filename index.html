@@ -803,7 +803,7 @@ body[data-col-weather] #colChristmasWeather{display:block}
       <div><span class="quota-level-icon">🌡️</span><span>ZERO TERMICO</span><strong id="quotaZero">—</strong></div>
       <div><span class="quota-level-icon">❄️</span><span>QUOTA NEVE STIMATA</span><strong id="quotaSnow">—</strong></div>
     </div>
-    <p class="quota-note">Stime modellistiche Open-Meteo a quote ipotetiche sulla stessa località, anche sotto la quota del terreno. In caso di precipitazioni, fase e quota neve sono indicative (circa 300 m sotto lo zero termico); possibili differenze rispetto alle condizioni reali. Precipitazioni riferite all’ora selezionata: neve fresca in cm e pioggia in mm, secondo il modello. Min e max riferite all'intera giornata.</p>
+    <p class="quota-note">Stime modellistiche Open-Meteo a quote ipotetiche sulla stessa località, anche sotto la quota del terreno. In caso di precipitazioni, fase e quota neve sono indicative (circa 300 m sotto lo zero termico); possibili differenze rispetto alle condizioni reali. Precipitazioni dell’ora selezionata: neve fresca in cm e pioggia in mm. Quando la fase del modello è incoerente con la temperatura in quota, viene stimata (7 cm di neve ogni 10 mm di equivalente liquido; fase mista indicativa tra −2 °C e +2 °C). Non è una misura del manto nevoso; orografia e inversioni possono modificare la fase e gli accumuli. Min e max riferite all'intera giornata.</p>
     <button class="action quota-refresh" type="button" id="quotaRefresh">↻ Aggiorna previsione</button>
   </div>
 </details>
@@ -1824,7 +1824,7 @@ const snowLevelMarkup=wetHours.length?`<span class="forecast-snow-level" title="
 const rows=h.time.map((t,j)=>{
 if(!t.startsWith(date+"T"))return "";
 const code=h.weather_code[j];
-const symbol=premiumWeatherIcon(code,h.is_day[j],h.wind_speed_10m?.[j],h.wind_direction_10m?.[j],true);
+const symbol=icon(code,h.is_day[j],h.wind_speed_10m?.[j]);
 const rain=h.rain?.[j]==null?"—":(h.rain[j]+(h.showers?.[j]??0)).toFixed(1);
 const snow=h.snowfall[j]==null?"—":h.snowfall[j].toFixed(1);
 return `<tr style="border-bottom:1px solid #345c7b">
@@ -1842,7 +1842,7 @@ return `<details style="background:#102742;border:1px solid #345c7b;border-radiu
 <summary class="forecast-summary">
 <span class="forecast-date"><b>${i===0?"OGGI":i===1?"DOMANI":new Date(date+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short"}).replace(".","").toUpperCase()}</b><small>${new Date(date+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short"})}</small></span>
 <span class="daily-amounts">${amounts}</span>
-<span class="forecast-symbol" title="${describe(d.daily.weather_code[i])}">${premiumWeatherIcon(d.daily.weather_code[i],1,forecastWind,forecastDirection)}</span>
+<span class="forecast-symbol" title="${describe(d.daily.weather_code[i])}"><span class="premium-weather" aria-hidden="true">${icon(d.daily.weather_code[i],1,forecastWind)}</span></span>
 <span class="forecast-min"><small class="forecast-temp-label">MIN</small>${d.daily.temperature_2m_min[i]==null?"—":Math.round(d.daily.temperature_2m_min[i])+"°"}</span><span class="forecast-gradient" aria-hidden="true"></span><span class="forecast-max"><small class="forecast-temp-label">MAX</small>${d.daily.temperature_2m_max[i]==null?"—":Math.round(d.daily.temperature_2m_max[i])+"°"}</span>
 <span class="click-hint" aria-hidden="true">Clicca qui ›</span>
 <span class="forecast-reliability" title="Indice indicativo basato sulla distanza temporale, non una probabilità verificata"><span>Attendibilità stimata</span><span class="reliability-track" aria-hidden="true"><i style="width:${[95,90,85,75,65][i]??65}%;background:${i<3?'#65c88a':i===3?'#e6c45b':'#ed9a50'}"></i></span><b style="color:${i<3?'#65c88a':i===3?'#e6c45b':'#ed9a50'}">${[95,90,85,75,65][i]??65}%</b></span>
@@ -2841,7 +2841,7 @@ function getAt(item,date,h){
   const i=Array.isArray(q?.time)?q.time.indexOf(localTime(date,h)):-1;
   if(i<0)return null;
   const temps=q.time.map((t,j)=>String(t).startsWith(date+'T')?q.temperature_2m?.[j]:null).filter(Number.isFinite);
-  return {temp:q.temperature_2m?.[i],code:q.weather_code?.[i],precip:q.precipitation?.[i],snow:q.snowfall?.[i],rain:q.rain?.[i],showers:q.showers?.[i],freeze:q.freezing_level_height?.[i],min:temps.length>=23?Math.min(...temps):null,max:temps.length>=23?Math.max(...temps):null};
+  return {temp:q.temperature_2m?.[i],code:q.weather_code?.[i],cloud:q.cloud_cover?.[i],precip:q.precipitation?.[i],snow:q.snowfall?.[i],rain:q.rain?.[i],showers:q.showers?.[i],freeze:q.freezing_level_height?.[i],min:temps.length>=23?Math.min(...temps):null,max:temps.length>=23?Math.max(...temps):null};
 }
 function labelCode(code){
   if(code===0)return'Sereno';
@@ -2860,17 +2860,45 @@ function getCondition(a,z,snowline){
   if(!a)return {code:null,label:'Dati non disponibili'};
   const snow=Number.isFinite(a.snow)?Math.max(0,a.snow):null;
   const liquid=Number.isFinite(a.rain)&&Number.isFinite(a.showers)?Math.max(0,a.rain+a.showers):null;
-  if(snow!==null&&snow>0){
-    if(liquid!==null&&liquid>=0.1)return {code:71,label:'Pioggia o neve mista'};
-    return {code:71,label:'Neve prevista'};
+  const p=Number.isFinite(a.precip)?Math.max(0,a.precip):null;
+  const snowyCode=Number.isFinite(a.code)&&((a.code>=71&&a.code<=77)||a.code===85||a.code===86);
+  const wetCode=snowyCode||(Number.isFinite(a.code)&&a.code>=51);
+  if(p===0&&(snow===null||snow===0)&&(liquid===null||liquid===0)){
+    // Do not infer falling snow from a stale/rounded precipitation weather code.
+    const dry=wetCode?(Number.isFinite(a.cloud)?(a.cloud<=10?0:a.cloud<=35?1:a.cloud<=75?2:3):null):a.code;
+    return {code:dry,label:dry===null?'Senza precipitazioni':labelCode(dry)};
   }
-  if(Number.isFinite(a.precip)&&a.precip>0){
-    if(snow===null&&Number.isFinite(snowline)&&z>snowline+100)return {code:71,label:'Neve stimata'};
-    if(snow===0&&((a.code>=71&&a.code<=77)||a.code===85||a.code===86))return {code:71,label:'Fiocchi senza accumulo'};
-    return {code:[56,57,66,67].includes(a.code)?a.code:61,label:'Pioggia prevista'};
+  if(p===null&&(snow===null||liquid===null)){
+    return {code:Number.isFinite(a.code)?a.code:null,label:'Precipitazioni N/D'};
   }
-  if((a.code>=71&&a.code<=77)||a.code===85||a.code===86)return {code:a.code,label:'Fiocchi senza accumulo'};
-  return {code:Number.isFinite(a.code)?a.code:null,label:Number.isFinite(a.code)?labelCode(a.code):'Condizioni non disponibili'};
+  // Elevation downscaling adjusts temperature, but the model phase can remain
+  // representative of the grid cell. Repartition only when inconsistent.
+  const total=p!==null&&p>0?p:(snow??0)/0.7+(liquid??0);
+  if(total<=0)return {code:Number.isFinite(a.code)&&!wetCode?a.code:null,label:'Senza precipitazioni'};
+  if([56,57,66,67].includes(a.code)&&Number.isFinite(a.temp)&&a.temp<=0&&(!Number.isFinite(a.freeze)||z<a.freeze)){
+    return {code:a.code,label:'Pioggia gelata prevista',rain:liquid!==null&&liquid>0?liquid:total};
+  }
+  const cold=Number.isFinite(a.temp)&&a.temp<=-2;
+  const warm=Number.isFinite(a.temp)&&a.temp>=2;
+  if(cold){
+    const consistent=snow!==null&&snow>0&&liquid!==null&&liquid<0.05;
+    return {code:snowyCode?a.code:71,label:consistent?'Neve prevista':'Neve stimata',snow:consistent?snow:total*0.7};
+  }
+  if(warm){
+    const consistent=snow===0&&liquid!==null&&liquid>0;
+    return {code:a.code>=95?a.code:61,label:consistent?'Pioggia prevista':'Pioggia stimata',rain:consistent?liquid:total};
+  }
+  if(snow!==null&&snow>0&&liquid!==null){
+    if(liquid>=0.05)return {code:71,label:'Pioggia e neve mista',snow,rain:liquid};
+    return {code:71,label:'Neve prevista',snow};
+  }
+  if(Number.isFinite(a.temp)){
+    // Transitional layer: approximate fraction; avoid claiming an exact phase.
+    const fraction=Math.max(0,Math.min(1,(2-a.temp)/4));
+    return {code:fraction>=0.5?71:61,label:'Pioggia e neve mista (stima)',snow:total*fraction*0.7,rain:total*(1-fraction)};
+  }
+  if(liquid!==null&&liquid>0)return {code:61,label:'Pioggia prevista',rain:liquid};
+  return {code:Number.isFinite(a.code)?a.code:null,label:'Fase non disponibile',rain:null};
 }
 function iconHtml(code){
   if(!Number.isFinite(code))return'—';
@@ -2900,15 +2928,12 @@ function render(){
     const z=levels[i],a=points[i],cond=getCondition(a,z,snowline);
     const row=document.createElement('article');row.className='quota-row';row.dataset.level=String(z);
     const alt=document.createElement('div');alt.className='quota-alt';const title=document.createElement('strong');title.textContent=z+' m';
-    const detail=document.createElement('small');const snowy=['Neve stimata','Neve prevista','Fiocchi senza accumulo'].includes(cond.label);
-    const mixed=cond.label==='Pioggia o neve mista';
-    const snow=Number.isFinite(a?.snow)?a.snow:null;
-    const liquid=Number.isFinite(a?.rain)&&Number.isFinite(a?.showers)?a.rain+a.showers:null;
+    const detail=document.createElement('small');
     detail.textContent=cond.label;
-    if(snowy||mixed){
-      detail.textContent+=' · '+(snow===null?'Neve N/D':snow>0&&snow<0.1?'< 0,1 cm':fmt(snow,1)+' cm');
-      if(mixed&&liquid!==null&&liquid>0)detail.textContent+=' · '+fmt(liquid,1)+' mm';
-    }else if(Number.isFinite(a?.precip)&&a.precip>0){const amount=liquid!==null&&liquid>0?liquid:a.precip;detail.textContent+=' · '+(amount<0.1?'< 0,1':fmt(amount,1))+' mm';}
+    const amount=(n,unit)=>n>0&&n<0.1?'< 0,1 '+unit:fmt(n,1)+' '+unit;
+    if(Number.isFinite(cond.snow))detail.textContent+=' · '+amount(cond.snow,'cm');
+    if(Number.isFinite(cond.rain))detail.textContent+=' · '+amount(cond.rain,'mm');
+    if(cond.rain===null)detail.textContent+=' · Quantità N/D';
     alt.append(title,detail);
     const ico=document.createElement('div');ico.className='quota-icon';ico.setAttribute('aria-hidden','true');ico.innerHTML=iconHtml(cond.code);
     const temperature=document.createElement('div');temperature.className='quota-temperature';const t=document.createElement('strong');
@@ -2924,7 +2949,7 @@ function render(){
   status.textContent=(count?('Aggiornato: '+new Date(cache.stamp).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+' · '+count+'/6 quote con dati disponibili'):'Dati non disponibili per questo orario.')+' · Ore locali.';
 }
 function query(loc,altitudes){
-  return new URLSearchParams({latitude:altitudes.map(()=>loc.lat).join(','),longitude:altitudes.map(()=>loc.lon).join(','),elevation:altitudes.join(','),hourly:'temperature_2m,weather_code,precipitation,snowfall,rain,showers,freezing_level_height',forecast_days:'5',timezone:'auto'});
+  return new URLSearchParams({latitude:altitudes.map(()=>loc.lat).join(','),longitude:altitudes.map(()=>loc.lon).join(','),elevation:altitudes.join(','),hourly:'temperature_2m,weather_code,cloud_cover,precipitation,snowfall,rain,showers,freezing_level_height',forecast_days:'5',timezone:'auto'});
 }
 function validResponse(x,z){
   return !!x&&Number.isFinite(x.elevation)&&Math.abs(x.elevation-z)<=50&&Array.isArray(x.hourly?.time)&&Array.isArray(x.hourly?.temperature_2m);
@@ -3410,4 +3435,9 @@ setInterval(()=>{if(initialized&&visible&&panel.open&&!document.hidden)refresh()
 })();
 
 </script>
+<style id="static-five-day-and-quota">
+#forecast,#forecast *,#forecast *::before,#forecast *::after,
+#meteoQuota,#meteoQuota *,#meteoQuota *::before,#meteoQuota *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+#forecast .pw-effects,#meteoQuota .pw-effects{display:none!important}
+</style>
 </body></html>
