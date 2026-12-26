@@ -2516,7 +2516,16 @@ header #colonPhraseOpen{margin-left:auto;flex:0 0 clamp(98px,32vw,150px);min-hei
  const panel=document.getElementById('trend10'),out=document.getElementById('trendData'),city=document.getElementById('city');
  let seq=0, controller;
  const temp=v=>Number.isFinite(v)?Math.round(v)+'°':'—';
- const precip=v=>Number.isFinite(v)?v.toLocaleString('it-IT',{maximumFractionDigits:1})+' mm':'—';
+ const amount=(v,unit)=>v.toLocaleString('it-IT',{maximumFractionDigits:2})+' '+unit;
+ const precip=(rain,snow,total)=>{
+  const parts=[];
+  if(Number.isFinite(rain)&&rain>0)parts.push(amount(rain,'mm'));
+  if(Number.isFinite(snow)&&snow>0)parts.push(amount(snow,'cm'));
+  if(!Number.isFinite(rain))parts.push('Pioggia —');
+  if(!Number.isFinite(snow))parts.push('Neve —');
+  if(!parts.length)return Number.isFinite(total)&&total>0?amount(total,'mm')+' eq.':'0 mm';
+  return parts.join(' / ');
+ };
  function cell(tag,text,cls){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==null)el.textContent=text;return el;}
  async function refresh(){
   const token=++seq;controller?.abort();
@@ -2526,7 +2535,7 @@ header #colonPhraseOpen{margin-left:auto;flex:0 0 clamp(98px,32vw,150px);min-hei
   out.textContent='Caricamento…';
   controller=new AbortController();const requestController=controller;const timeout=setTimeout(()=>requestController.abort(),18000);
   try{
-   const q=new URLSearchParams({latitude:lat,longitude:lon,daily:'weather_code,temperature_2m_min,temperature_2m_max,precipitation_sum',timezone:'auto',forecast_days:'15',models:'ecmwf_ifs025'});
+   const q=new URLSearchParams({latitude:lat,longitude:lon,daily:'weather_code,temperature_2m_min,temperature_2m_max,precipitation_sum,rain_sum,showers_sum,snowfall_sum',timezone:'auto',forecast_days:'15',models:'ecmwf_ifs025'});
    const r=await fetch('https://api.open-meteo.com/v1/forecast?'+q,{signal:requestController.signal});
    if(!r.ok)throw Error('Meteo non disponibile');
    const {daily:d}=await r.json();if(token!==seq)return;
@@ -2541,9 +2550,9 @@ header #colonPhraseOpen{margin-left:auto;flex:0 0 clamp(98px,32vw,150px);min-hei
     const code=d.weather_code?.[i], symbol=cell('td',null,'trend-symbol');
     const ico=cell('span',null,'trend-icon');ico.innerHTML=Number.isFinite(code)?window.trendRealWeatherIcon(code):'—';
     ico.setAttribute('role','img');ico.setAttribute('aria-label',Number.isFinite(code)?describe(code):'Dato non disponibile');symbol.title=ico.getAttribute('aria-label');symbol.append(ico);
-    row.append(day,symbol,cell('td',temp(d.temperature_2m_min?.[i]),'trend-min'),cell('td',temp(d.temperature_2m_max?.[i]),'trend-max'),cell('td',precip(d.precipitation_sum?.[i]),'trend-precip'));
+    row.append(day,symbol,cell('td',temp(d.temperature_2m_min?.[i]),'trend-min'),cell('td',temp(d.temperature_2m_max?.[i]),'trend-max'),cell('td',precip(Number.isFinite(d.rain_sum?.[i])&&Number.isFinite(d.showers_sum?.[i])?d.rain_sum[i]+d.showers_sum[i]:null,d.snowfall_sum?.[i],d.precipitation_sum?.[i]),'trend-precip'));
    }
-   const note=document.createElement('p');note.className='trend-table-note';note.textContent='Precipitazioni totali in mm di acqua equivalente · Affidabilità medio-bassa';
+   const note=document.createElement('p');note.className='trend-table-note';note.textContent='Pioggia in mm · Neve fresca in cm · eq. = acqua equivalente · Affidabilità medio-bassa';
    out.replaceChildren(table,note);
   }catch{if(token===seq)out.textContent='Tendenza non disponibile. Riprova chiudendo e riaprendo il riquadro.';}
   finally{clearTimeout(timeout);}
