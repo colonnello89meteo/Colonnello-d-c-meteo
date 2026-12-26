@@ -1406,11 +1406,11 @@ setInterval(()=>{if(!document.hidden)refreshSea();},15*60*1000);
       <button class="clima-control" id="climaPrev" type="button" aria-label="Indietro di 6 ore" disabled>‹</button>
       <button class="clima-control clima-play" id="climaPlay" type="button" aria-label="Riproduci previsione" disabled>▶</button>
       <button class="clima-control" id="climaNext" type="button" aria-label="Avanti di 6 ore" disabled>›</button>
-      <input id="climaRange" type="range" min="0" max="40" step="1" value="0" aria-label="Ore di previsione" disabled>
+      <input id="climaRange" type="range" min="0" max="240" step="1" value="0" aria-label="Ore di previsione" disabled>
     </div>
     <div class="clima-time-labels"><span>Adesso</span><span id="climaEnd">+240 h</span></div>
     <p class="clima-status" id="climaStatus" role="status">Apri per caricare le temperature globali.</p>
-    <p class="clima-disclaimer">Trascina per ruotare · Tocca per leggere la temperatura · Usa + e − per lo zoom. Temperature del modello ECMWF IFS, interpolate su una griglia globale di 15°: panoramica delle masse d’aria, non previsione locale. Le quote di 1.500 e 5.500 m sono indicative dei livelli di pressione 850 e 500 hPa; possono variare. A 850 hPa il livello può trovarsi sotto il terreno in montagna.</p>
+    <p class="clima-disclaimer">Trascina per ruotare · Tocca per leggere la temperatura · Usa + e − per lo zoom. Temperature effettive ECMWF IFS (°C), non anomalie. La superficie termica è interpolata nello spazio su una griglia globale di 15° e nel tempo tra le previsioni a 6 ore. L’animazione mostra l’evoluzione delle temperature, non traiettorie del vento né dettagli a scala locale. Le quote di 1.500 e 5.500 m sono indicative dei livelli di pressione 850 e 500 hPa; possono variare. A 850 hPa il livello può trovarsi sotto il terreno in montagna.</p>
     <div class="clima-actions"><button class="action" id="climaRefresh" type="button">↻ Aggiorna dati</button><button class="action" id="climaShare" type="button">↗ Condividi</button></div>
     <p class="muted" id="climaShareStatus" role="status" hidden></p>
     <p class="clima-source">Fonte dati: <a href="https://open-meteo.com/en/docs/ecmwf-api" target="_blank" rel="noopener">Open-Meteo / ECMWF</a> · Confini: Natural Earth.</p>
@@ -2707,7 +2707,7 @@ header #colonPhraseOpen{margin-left:auto;flex:0 0 clamp(98px,32vw,150px);min-hei
 #climaViewer .clima-layer button{flex:1;min-width:0;background:transparent;color:#bad0e4;border:1px solid transparent;border-radius:8px;padding:7px 2px;font-size:12px;font-weight:750;min-height:46px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}#climaViewer .clima-layer button small{font-size:10px;font-weight:600;opacity:.85}
 #climaViewer .clima-layer button[aria-pressed=true]{background:linear-gradient(140deg,#eacb81,#b58a40);color:#112039;border-color:#f0d398}
 #climaViewer .clima-time{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#b8d0e7;font-size:12px;margin:12px 2px 6px}#climaLead{color:#eacb81;font-variant-numeric:tabular-nums}
-#climaViewer .clima-stage{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);align-items:stretch;max-width:700px;margin:0 auto 12px;background:radial-gradient(ellipse at 60% 48%,#102b46,#040d19 73%);border:1px solid #26405a;border-radius:13px;overflow:hidden}
+#climaViewer .clima-stage{position:relative;display:grid;grid-template-columns:49px minmax(0,1fr);align-items:stretch;max-width:700px;margin:0 auto 12px;background:radial-gradient(ellipse at 61% 45%,#152536,#080e18 75%);border:1px solid #26405a;border-radius:13px;overflow:hidden}
 #climaViewer .clima-map{position:relative;min-width:0;align-self:center}
 #climaViewer .clima-zoom .clima-control{min-width:30px;min-height:30px;font-size:18px;border-radius:7px;background:#07182cd9}
 #climaCanvas{display:block;width:100%;height:auto;aspect-ratio:1;touch-action:none;cursor:grab}
@@ -2717,8 +2717,8 @@ header #colonPhraseOpen{margin-left:auto;flex:0 0 clamp(98px,32vw,150px);min-hei
 #climaViewer .clima-scale{padding:9px 3px 11px 6px;display:flex;flex-direction:column;min-width:0;z-index:1}
 #climaViewer .clima-scale-heading{font-size:12px;font-weight:800;color:#f0f6ff;text-align:left;margin:1px 0 7px 1px}
 #climaViewer .clima-scale-body{position:relative;display:flex;gap:4px;flex:1;min-height:0;margin:6px 0}
-#climaViewer .clima-gradient{width:12px;flex:none;border-radius:4px;border:1px solid #e8f4ff55}
-#climaViewer .clima-scale-labels{position:relative;flex:1;color:#eef6ff;font-size:9px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+#climaViewer .clima-gradient{width:15px;flex:none;border-radius:3px;border:1px solid #e8f4ff80;box-shadow:0 0 0 1px #0006}
+#climaViewer .clima-scale-labels{position:relative;flex:1;color:#eef6ff;font-size:10px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
 #climaViewer .clima-scale-labels span{position:absolute;left:0;transform:translateY(-50%);white-space:nowrap}
 #climaViewer .clima-controls{display:flex;gap:6px;align-items:center}#climaViewer .clima-play{color:#f5d992}
 #climaRange{flex:1;min-width:0;accent-color:#e8c66c;padding:0;margin:0 2px}#climaViewer .clima-time-labels{display:flex;justify-content:space-between;color:#a6bdd2;font-size:10px;margin:4px 0 0}
@@ -2740,6 +2740,10 @@ const RAD=Math.PI/180, DEG=180/Math.PI,NX=24,NY=13,STEP=15,FRAMES=41,CACHE='colo
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=v=>((v+180)%360+360)%360-180;
 let centerLon=17,centerLat=28,zoom=1,selected='level',frame=0,dataset=null,loading=false,playTimer=null,pending=false,marker=null;
 let lastRequest=0,displayMax=40;
+ const SMOOTH_STEP=2.5,SX=144,SY=73,PLAY_MS=750,DRAW_MS=65;
+ let projected=new Map(),fineCache=new Map(),projection=null,playStart=0,playFrom=0,lastPaint=0;
+ const raster=ctx.createImageData(canvas.width,canvas.height);
+ const borderCanvas=document.createElement('canvas');borderCanvas.width=canvas.width;borderCanvas.height=canvas.height;const borderCtx=borderCanvas.getContext('2d');
 const formatter=new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const coords=[];
 for(let j=0;j<NY;j++){const lat=-90+j*STEP;for(let i=0;i<(j===0||j===NY-1?1:NX);i++){coords.push({lat,lon:-180+i*STEP,j,i});}}
@@ -2748,8 +2752,9 @@ for(let j=0;j<NY;j++){const lat=-90+j*STEP;for(let i=0;i<(j===0||j===NY-1?1:NX);
   level:{label:'1.500 m · 850 hPa',min:-50,max:40,ticks:[40,30,20,10,0,-10,-20,-30,-40,-50]},
   upper:{label:'5.500 m · 500 hPa',min:-70,max:0,ticks:[0,-10,-20,-30,-40,-50,-60,-70]}
  };
- // Continuous thermodynamic color ramp. Both the map and its vertical legend use this exact lookup table.
- const STOPS=[[-70,'#28104f'],[-60,'#583191'],[-50,'#ac51c4'],[-40,'#4e38b9'],[-30,'#163bc9'],[-20,'#167de6'],[-10,'#1ad4ed'],[0,'#31c78a'],[10,'#9bdf43'],[20,'#ffe04c'],[30,'#fe8c24'],[40,'#ed352a'],[50,'#941634']].map(([t,hex])=>[t,hex.slice(1).match(/../g).map(v=>parseInt(v,16))]);
+ // Scala termica originale a gradiente: viola/blu, ciano, bianco, giallo, rosso, rosa.
+ // La stessa temperatura ha esattamente lo stesso colore in tutti i livelli.
+ const STOPS=[[-70,'#5b246d'],[-60,'#a94dbb'],[-50,'#c977db'],[-45,'#9b4cc7'],[-40,'#7047bc'],[-35,'#42399d'],[-30,'#203c84'],[-25,'#084d9d'],[-20,'#1266b5'],[-15,'#2d8dcc'],[-10,'#66c4e0'],[-5,'#a9e3e7'],[0,'#f1f0e2'],[5,'#f3d790'],[10,'#eda950'],[15,'#e66c35'],[20,'#d33f28'],[25,'#ad2029'],[30,'#b0394c'],[35,'#d06185'],[40,'#ee92b0'],[45,'#c96d8c'],[50,'#944357']].map(([t,hex])=>[t,hex.slice(1).match(/../g).map(v=>parseInt(v,16))]);
  function interpolate(t){let n=1;while(n<STOPS.length-1&&t>STOPS[n][0])n++;const [a,lo]=STOPS[n-1],[b,hi]=STOPS[n],f=clamp((t-a)/(b-a),0,1);return lo.map((v,i)=>Math.round(v+(hi[i]-v)*f));}
  const lut=Array.from({length:481},(_,i)=>interpolate(-70+i/4));
  function thermalColor(t){const {min,max}=MODES[selected];return lut[clamp(Math.round((clamp(t,min,max)+70)*4),0,lut.length-1)];}
@@ -2766,53 +2771,99 @@ const arcs=topo.arcs.map(a=>{let x=0,y=0;return a.map(p=>{x+=p[0];y+=p[1];return
 const graticules=[];
 for(let l=-180;l<180;l+=30){const a=[];for(let p=-90;p<=90;p+=3)a.push([l,p]);graticules.push(a);}
 for(let p=-60;p<=60;p+=30){const a=[];for(let l=-180;l<=180;l+=3)a.push([l,p]);graticules.push(a);}
-function valueAt(lat,lon,field=dataset?.[selected]?.[frame]){
- if(!field)return null;
- const x=(wrap(lon)+180)/STEP,y=clamp((lat+90)/STEP,0,NY-1),i=Math.floor(x)%NX,j=Math.min(NY-2,Math.floor(y)),fx=x-Math.floor(x),fy=y-j;
- const ix=(i+1)%NX, p=[field[j*NX+i],field[j*NX+ix],field[(j+1)*NX+i],field[(j+1)*NX+ix]],w=[(1-fx)*(1-fy),fx*(1-fy),(1-fx)*fy,fx*fy];
- let sum=0,weight=0;for(let n=0;n<4;n++){if(Number.isFinite(p[n])){sum+=p[n]*w[n];weight+=w[n];}}
- return weight>0.15?sum/weight:null;
-}
+ // Interpolazione bicubica limitata agli estremi della cella: elimina gli
+ // spigoli della griglia senza introdurre temperature minime/massime inventate.
+ function cubic(a,b,c,d,t){return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));}
+ function coarseAt(lat,lon,field){
+  const x=(wrap(lon)+180)/STEP,y=clamp((lat+90)/STEP,0,NY-1),i=Math.floor(x)%NX,j=Math.min(NY-2,Math.floor(y)),fx=x-Math.floor(x),fy=y-j;
+  const get=(r,c)=>field[clamp(r,0,NY-1)*NX+((c%NX+NX)%NX)];
+  const p=[get(j,i),get(j,i+1),get(j+1,i),get(j+1,i+1)],weights=[(1-fx)*(1-fy),fx*(1-fy),(1-fx)*fy,fx*fy];
+  let sum=0,weight=0;for(let n=0;n<4;n++){if(Number.isFinite(p[n])){sum+=p[n]*weights[n];weight+=weights[n];}}
+  if(weight<=.15)return NaN;
+  if(!p.every(Number.isFinite))return sum/weight;
+  const rows=[];for(let r=j-1;r<=j+2;r++){const q=[get(r,i-1),get(r,i),get(r,i+1),get(r,i+2)];if(!q.every(Number.isFinite))return sum/weight;rows.push(cubic(...q,fx));}
+  return clamp(cubic(...rows,fy),Math.min(...p),Math.max(...p));
+ }
+ function fineFor(n){
+  if(fineCache.has(n))return fineCache.get(n);
+  if(frameCoverage(dataset,selected,n)<.75)return null;
+  const field=dataset[selected][n],fine=new Float32Array(SX*SY);
+  for(let j=0;j<SY;j++)for(let i=0;i<SX;i++)fine[j*SX+i]=coarseAt(-90+j*SMOOTH_STEP,-180+i*SMOOTH_STEP,field);
+  fineCache.set(n,fine);while(fineCache.size>3)fineCache.delete(fineCache.keys().next().value);
+  return fine;
+ }
+ function smoothAt(x,y,field){
+  const i=Math.floor(x)%SX,j=Math.min(SY-2,Math.floor(y)),fx=x-Math.floor(x),fy=y-j;
+  const k=j*SX+i,k1=j*SX+(i+1)%SX,a=field[k],b=field[k1],c=field[k+SX],d=field[k1+SX];
+  if(Number.isFinite(a)&&Number.isFinite(b)&&Number.isFinite(c)&&Number.isFinite(d))return (a+(b-a)*fx)*(1-fy)+(c+(d-c)*fx)*fy;
+  let sum=0,weight=0;const p=[a,b,c,d],w=[(1-fx)*(1-fy),fx*(1-fy),(1-fx)*fy,fx*fy];for(let n=0;n<4;n++)if(Number.isFinite(p[n])){sum+=p[n]*w[n];weight+=w[n];}return weight>.15?sum/weight:NaN;
+ }
+ function timePair(){const a=Math.floor(frame),b=Math.min(displayMax,a+1);return {a,b,t:b===a?0:frame-a};}
+ function blend(a,b,t){if(t<=0)return a;if(t>=1)return b;return Number.isFinite(a)&&Number.isFinite(b)?a+(b-a)*t:NaN;}
+ function valueAt(lat,lon){
+  const {a,b,t}=timePair(),lo=fineFor(a),hi=t>0?fineFor(b):lo;if(!lo||!hi)return null;
+  const x=(wrap(lon)+180)/SMOOTH_STEP,y=clamp((lat+90)/SMOOTH_STEP,0,SY-1),v=blend(smoothAt(x,y,lo),smoothAt(x,y,hi),t);return Number.isFinite(v)?v:null;
+ }
+ function invalidateFields(){fineCache.clear();projected.clear();}
 function geometry(){const size=canvas.width;return {cx:size/2,cy:size/2,r:size*.454*zoom,cl:centerLat*RAD,lon:centerLon*RAD};}
 function unproject(x,y,g){const px=(x-g.cx)/g.r,py=(g.cy-y)/g.r,rr=px*px+py*py;if(rr>1)return null;const z=Math.sqrt(Math.max(0,1-rr)),sn=Math.sin(g.cl),cs=Math.cos(g.cl);return {lat:Math.asin(clamp(py*cs+z*sn,-1,1))*DEG,lon:wrap((g.lon+Math.atan2(px,z*cs-py*sn))*DEG),z};}
 function project(lon,lat,g){const phi=lat*RAD,dl=lon*RAD-g.lon,cp=Math.cos(phi),sp=Math.sin(phi),sn=Math.sin(g.cl),cs=Math.cos(g.cl),cd=Math.cos(dl);return {x:g.cx+g.r*cp*Math.sin(dl),y:g.cy-g.r*(cs*sp-sn*cp*cd),z:sn*sp+cs*cp*cd};}
-function lines(lines,g,color,width){ctx.beginPath();for(const line of lines){let last=null;for(const [lon,lat] of line){const p=project(lon,lat,g);if(p.z>=0){if(last&&last.z>=0)ctx.lineTo(p.x,p.y);else if(last&&last.z<0){const t=last.z/(last.z-p.z);ctx.moveTo(last.x+(p.x-last.x)*t,last.y+(p.y-last.y)*t);ctx.lineTo(p.x,p.y);}else ctx.moveTo(p.x,p.y);}else if(last&&last.z>=0){const t=last.z/(last.z-p.z);ctx.lineTo(last.x+(p.x-last.x)*t,last.y+(p.y-last.y)*t);}last=p;}}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();}
-function draw(){
- pending=false;if(!panel.open)return;
- const g=geometry(),N=canvas.width,img=ctx.createImageData(N,N),d=img.data,field=frameCoverage(dataset,selected,frame)>=.75?dataset[selected][frame]:null,sn=Math.sin(g.cl),cs=Math.cos(g.cl);
- // Inverse orthographic projection: each pixel is assigned a real forecast-grid sample.
- for(let y=0;y<N;y++){const py=(g.cy-y-.5)/g.r,y2=py*py;if(y2>1)continue;for(let x=0;x<N;x++){const px=(x+.5-g.cx)/g.r,rr=px*px+y2;if(rr>1)continue;const z=Math.sqrt(1-rr),lat=Math.asin(clamp(py*cs+z*sn,-1,1))*DEG,lon=(g.lon+Math.atan2(px,z*cs-py*sn))*DEG;
- let rgb=[25,49,73];
- if(field){const t=valueAt(lat,lon,field);if(t!==null)rgb=thermalColor(t);else rgb=[49,58,70];}
- const shade=.88+.12*Math.pow(z,.34),index=(y*N+x)*4;d[index]=rgb[0]*shade;d[index+1]=rgb[1]*shade;d[index+2]=rgb[2]*shade;d[index+3]=255;
- }}
- ctx.putImageData(img,0,0);
- ctx.save();ctx.beginPath();ctx.arc(g.cx,g.cy,g.r,0,Math.PI*2);ctx.clip();
- lines(graticules,g,'rgba(226,245,255,.10)',.65);
- lines(arcs,g,'rgba(5,15,32,.88)',1.6);
- lines(arcs,g,'rgba(234,248,255,.54)',.65);
- if(marker){const m=project(marker.lon,marker.lat,g);if(m.z>0){ctx.strokeStyle='#fff';ctx.fillStyle='#061728';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(m.x,m.y,4,0,Math.PI*2);ctx.fill();ctx.stroke();}}
- ctx.restore();
- ctx.beginPath();ctx.arc(g.cx,g.cy,g.r,0,Math.PI*2);ctx.strokeStyle=field?'#8dc6ef':'#3b6488';ctx.lineWidth=1.5;ctx.stroke();
- if(!field){ctx.fillStyle='#d2e8fc';ctx.font='600 14px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(loading?'Caricamento temperature…':'Dati termici non disponibili',g.cx,g.cy);}
- updatePoint();
-}
+function lines(lines,g,color,width,c=ctx){c.beginPath();for(const line of lines){let last=null;for(const [lon,lat] of line){const p=project(lon,lat,g);if(p.z>=0){if(last&&last.z>=0)c.lineTo(p.x,p.y);else if(last&&last.z<0){const t=last.z/(last.z-p.z);c.moveTo(last.x+(p.x-last.x)*t,last.y+(p.y-last.y)*t);c.lineTo(p.x,p.y);}else c.moveTo(p.x,p.y);}else if(last&&last.z>=0){const t=last.z/(last.z-p.z);c.lineTo(last.x+(p.x-last.x)*t,last.y+(p.y-last.y)*t);}last=p;}}c.strokeStyle=color;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.stroke();}
+ function prepareProjection(g){
+  const N=canvas.width,key=[N,centerLon,centerLat,zoom].join('|');if(projection?.key===key)return projection;
+  projected.clear();
+  const xgrid=new Float32Array(N*N),ygrid=new Float32Array(N*N),shade=new Float32Array(N*N);xgrid.fill(-1);
+  // Cache the geographic coordinates and lighting for every visible pixel.
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=unproject(x+.5,y+.5,g);if(!p)continue;const k=y*N+x;xgrid[k]=(wrap(p.lon)+180)/SMOOTH_STEP;ygrid[k]=clamp((p.lat+90)/SMOOTH_STEP,0,SY-1);shade[k]=.94+.06*Math.pow(p.z,.5);}
+  borderCtx.clearRect(0,0,N,N);borderCtx.save();borderCtx.beginPath();borderCtx.arc(g.cx,g.cy,g.r,0,Math.PI*2);borderCtx.clip();
+  lines(graticules,g,'rgba(250,250,255,.065)',.55,borderCtx);
+  lines(arcs,g,'rgba(16,19,30,.83)',1.15,borderCtx);
+  borderCtx.restore();
+  projection={key,xgrid,ygrid,shade};return projection;
+ }
+ function rasterFor(n,p){
+  if(projected.has(n))return projected.get(n);
+  const field=fineFor(n);if(!field)return null;
+  const out=new Float32Array(p.xgrid.length);out.fill(NaN);
+  for(let k=0;k<out.length;k++)if(p.xgrid[k]>=0)out[k]=smoothAt(p.xgrid[k],p.ygrid[k],field);
+  projected.set(n,out);while(projected.size>3)projected.delete(projected.keys().next().value);
+  return out;
+ }
+ function draw(){
+  pending=false;if(!panel.open)return;
+  const g=geometry(),N=canvas.width,p=prepareProjection(g),d=raster.data,{a,b,t}=timePair(),lo=rasterFor(a,p),hi=t>0?rasterFor(b,p):lo,field=lo&&hi,{min,max}=MODES[selected];
+  // Blend forecast temperatures, not finished colored images: colors always
+  // correspond to actual interpolated degrees and the legend remains accurate.
+  for(let k=0;k<p.xgrid.length;k++){
+   const off=k*4;if(p.xgrid[k]<0){d[off+3]=0;continue;}
+   const temp=field?blend(lo[k],hi[k],t):NaN,rgb=Number.isFinite(temp)?lut[clamp(Math.round((clamp(temp,min,max)+70)*4),0,lut.length-1)]:field?[49,58,70]:[25,49,73],sh=p.shade[k];
+   d[off]=rgb[0]*sh;d[off+1]=rgb[1]*sh;d[off+2]=rgb[2]*sh;d[off+3]=255;
+  }
+  ctx.putImageData(raster,0,0);ctx.drawImage(borderCanvas,0,0);
+  ctx.save();ctx.beginPath();ctx.arc(g.cx,g.cy,g.r,0,Math.PI*2);ctx.clip();
+  if(marker){const m=project(marker.lon,marker.lat,g);if(m.z>0){ctx.strokeStyle='#fff';ctx.fillStyle='#061728';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(m.x,m.y,4,0,Math.PI*2);ctx.fill();ctx.stroke();}}
+  ctx.restore();
+  ctx.beginPath();ctx.arc(g.cx,g.cy,g.r,0,Math.PI*2);ctx.strokeStyle=field?'#c5deeb':'#3b6488';ctx.lineWidth=1.15;ctx.stroke();
+  if(!field){ctx.fillStyle='#d2e8fc';ctx.font='600 14px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(loading?'Caricamento temperature…':'Dati termici non disponibili',g.cx,g.cy);}
+  updatePoint();
+ }
 function requestDraw(){if(!pending){pending=true;requestAnimationFrame(draw);}}
 function updatePoint(){if(!marker){point.hidden=true;return;}const t=valueAt(marker.lat,marker.lon),lat=Math.abs(marker.lat).toFixed(1)+'° '+(marker.lat>=0?'N':'S'),lon=Math.abs(marker.lon).toFixed(1)+'° '+(marker.lon>=0?'E':'O');point.textContent=lat+' · '+lon+'  |  '+(t===null?'Dato non disponibile':new Intl.NumberFormat('it-IT',{maximumFractionDigits:0,signDisplay:'exceptZero'}).format(t)+' °C · stima interpolata');point.hidden=false;}
 function frameCoverage(data,layer,n){return data?.[layer]?.[n]?.filter(Number.isFinite).length/(NX*NY)||0;}
 function maxFrame(){let max=-1;if(dataset){for(let n=0;n<FRAMES;n++){if(frameCoverage(dataset,selected,n)<.75)break;max=n;}}return max;}
 function timeLabel(){
- byId('climaDate').textContent=frameCoverage(dataset,selected,frame)>=.75?formatter.format(new Date(dataset.base+frame*6*3600000))+' (ora italiana)':'—';
- byId('climaLead').textContent='+'+frame*6+' h';range.value=String(frame);range.setAttribute('aria-valuetext','+'+frame*6+' ore');
- const available=frameCoverage(dataset,selected,frame)>=.75;byId('climaPrev').disabled=!available||frame<=0;byId('climaNext').disabled=!available||frame>=displayMax;byId('climaPlay').disabled=!available||displayMax<=0;
+ const hour=Math.round(frame*6),available=frameCoverage(dataset,selected,Math.floor(frame))>=.75;
+ byId('climaDate').textContent=available?formatter.format(new Date(dataset.base+hour*3600000))+' (ora italiana)':'—';
+ byId('climaLead').textContent='+'+hour+' h';range.value=String(hour);range.setAttribute('aria-valuetext','+'+hour+' ore');
+ byId('climaPrev').disabled=!available||frame<=0;byId('climaNext').disabled=!available||frame>=displayMax;byId('climaPlay').disabled=!available||displayMax<=0;
 }
 function setFrame(n){frame=clamp(Number(n)||0,0,displayMax);timeLabel();requestDraw();}
 function updateAvailability(){
- const max=maxFrame();displayMax=Math.max(0,max);range.max=String(displayMax);range.disabled=max<=0;byId('climaEnd').textContent=max<0?'—':'+'+displayMax*6+' h';setFrame(frame);
+ const max=maxFrame();displayMax=Math.max(0,max);range.max=String(displayMax*6);range.disabled=max<=0;byId('climaEnd').textContent=max<0?'—':'+'+displayMax*6+' h';setFrame(frame);
 }
-function stop(){if(playTimer!==null){clearInterval(playTimer);playTimer=null;}byId('climaPlay').textContent='▶';byId('climaPlay').setAttribute('aria-label','Riproduci previsione');}
+function stop(){if(playTimer!==null){cancelAnimationFrame(playTimer);playTimer=null;}byId('climaPlay').textContent='▶';byId('climaPlay').setAttribute('aria-label','Riproduci previsione');}
 function applyData(data,cached=false){
- dataset=data;updateAvailability();const retrieved=formatter.format(new Date(data.fetched));status.textContent=(cached?'Dati salvati sul dispositivo':'Dati ECMWF caricati')+' · '+retrieved+'. '+(maxFrame()<0?'Livello non disponibile.':displayMax===0?'Solo il primo orario disponibile.':'Previsioni da +0 a +'+displayMax*6+' ore.');requestDraw();
+ dataset=data;invalidateFields();updateAvailability();const retrieved=formatter.format(new Date(data.fetched));status.textContent=(cached?'Dati salvati sul dispositivo':'Dati ECMWF caricati')+' · '+retrieved+'. '+(maxFrame()<0?'Livello non disponibile.':displayMax===0?'Solo il primo orario disponibile.':'Previsioni da +0 a +'+displayMax*6+' ore.');requestDraw();
 }
 function cacheRead(){try{const d=JSON.parse(localStorage.getItem(CACHE)||'null');if(d&&Number.isFinite(d.base)&&Number.isFinite(d.fetched)&&['surface','level','upper'].every(layer=>d[layer]?.length===FRAMES&&d[layer].every(f=>Array.isArray(f)&&f.length===NX*NY)))return d;}catch{}return null;}
 async function load(force=false){
@@ -2841,15 +2892,32 @@ async function load(force=false){
   if(!['surface','level','upper'].some(layer=>frameCoverage(result,layer,0)>=.75))throw Error('Dati insufficienti');
   result.fetched=Date.now();try{localStorage.setItem(CACHE,JSON.stringify(result));}catch{}
   frame=0;marker=null;applyData(result);
- }catch(e){const cached=dataset||cacheRead();if(cached&&Date.now()-cached.fetched<12*3600000){applyData(cached,true);status.textContent+=' Aggiornamento non riuscito: visualizzo i dati precedenti.';}else{dataset=null;updateAvailability();status.textContent='Temperature non disponibili. Verifica la connessione e premi Aggiorna dati.';}}
+ }catch(e){const cached=dataset||cacheRead();if(cached&&Date.now()-cached.fetched<12*3600000){applyData(cached,true);status.textContent+=' Aggiornamento non riuscito: visualizzo i dati precedenti.';}else{dataset=null;invalidateFields();updateAvailability();status.textContent='Temperature non disponibili. Verifica la connessione e premi Aggiorna dati.';}}
  finally{loading=false;byId('climaRefresh').disabled=false;requestDraw();}
 }
- function choose(layer){selected=layer;stop();byId('clima850').setAttribute('aria-pressed',String(layer==='level'));byId('climaSurface').setAttribute('aria-pressed',String(layer==='surface'));byId('clima500').setAttribute('aria-pressed',String(layer==='upper'));renderLegend();updateAvailability();if(dataset&&!loading)status.textContent=maxFrame()<0?MODES[layer].label+' · dati non disponibili. Prova Aggiorna dati.':'Dati ECMWF · '+formatter.format(new Date(dataset.fetched))+' · fino a +'+displayMax*6+' h (interpolazione globale).';requestDraw();}
+ function choose(layer){selected=layer;stop();invalidateFields();byId('clima850').setAttribute('aria-pressed',String(layer==='level'));byId('climaSurface').setAttribute('aria-pressed',String(layer==='surface'));byId('clima500').setAttribute('aria-pressed',String(layer==='upper'));renderLegend();updateAvailability();if(dataset&&!loading)status.textContent=maxFrame()<0?MODES[layer].label+' · dati non disponibili. Prova Aggiorna dati.':'Dati ECMWF · '+formatter.format(new Date(dataset.fetched))+' · fino a +'+displayMax*6+' h (interpolazione globale).';requestDraw();}
  byId('clima850').addEventListener('click',()=>choose('level'));byId('climaSurface').addEventListener('click',()=>choose('surface'));byId('clima500').addEventListener('click',()=>choose('upper'));
  renderLegend();
-range.addEventListener('input',()=>{stop();setFrame(+range.value);});
+range.addEventListener('input',()=>{stop();setFrame(+range.value/6);});
 byId('climaPrev').addEventListener('click',()=>{stop();setFrame(frame-1)});byId('climaNext').addEventListener('click',()=>{stop();setFrame(frame+1)});
-byId('climaPlay').addEventListener('click',()=>{if(playTimer!==null){stop();return;}if(!dataset||displayMax<1)return;if(frame>=displayMax)setFrame(0);byId('climaPlay').textContent='Ⅱ';byId('climaPlay').setAttribute('aria-label','Metti in pausa');playTimer=setInterval(()=>{if(!panel.open||frame>=displayMax){stop();return;}setFrame(frame+1);},550);});
+ // Interpolation between consecutive ECMWF forecasts, with a mobile-friendly
+ // redraw rate and a continuous forecast timeline.
+ function playTick(ts){
+  if(playTimer===null)return;
+  if(!panel.open||document.hidden){stop();return;}
+  if(!playStart)playStart=ts;
+  const next=clamp(playFrom+(ts-playStart)/PLAY_MS,0,displayMax);
+  if(!lastPaint||ts-lastPaint>=DRAW_MS||next>=displayMax){lastPaint=ts;setFrame(next);}
+  if(next>=displayMax){stop();return;}
+  playTimer=requestAnimationFrame(playTick);
+ }
+ byId('climaPlay').addEventListener('click',()=>{
+  if(playTimer!==null){stop();return;}if(!dataset||displayMax<1)return;
+  if(frame>=displayMax)setFrame(0);
+  byId('climaPlay').textContent='Ⅱ';byId('climaPlay').setAttribute('aria-label','Metti in pausa');
+  playFrom=frame;playStart=0;lastPaint=0;playTimer=requestAnimationFrame(playTick);
+ });
+
 byId('climaRefresh').addEventListener('click',()=>load(true));
 function changeZoom(f){zoom=clamp(zoom*f,.75,2.5);requestDraw();}
 byId('climaPlus').addEventListener('click',()=>changeZoom(1.25));byId('climaMinus').addEventListener('click',()=>changeZoom(.8));
