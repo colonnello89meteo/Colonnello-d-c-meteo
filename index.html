@@ -2516,7 +2516,7 @@ header #colonPhraseOpen{margin-left:auto;flex:0 0 clamp(98px,32vw,150px);min-hei
  const panel=document.getElementById('trend10'),out=document.getElementById('trendData'),city=document.getElementById('city');
  let seq=0, controller;
  const temp=v=>Number.isFinite(v)?Math.round(v)+'°':'—';
- const precip=(rain,showers,snow)=>{const fmt=v=>v.toLocaleString('it-IT',{maximumFractionDigits:2});if(!Number.isFinite(snow))return '—';if(snow>0)return fmt(snow)+' cm';if(!Number.isFinite(rain)||!Number.isFinite(showers))return '—';return fmt(rain+showers)+' mm';};
+ const precip=(rain,showers,snow)=>{const fmt=v=>v.toLocaleString('it-IT',{maximumFractionDigits:2});if(!Number.isFinite(snow))return '—';if(snow>0)return snow.toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1})+' cm';if(!Number.isFinite(rain)||!Number.isFinite(showers))return '—';return fmt(rain+showers)+' mm';};
  function cell(tag,text,cls){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==null)el.textContent=text;return el;}
  async function refresh(){
   const token=++seq;controller?.abort();
