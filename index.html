@@ -2752,9 +2752,9 @@ for(let j=0;j<NY;j++){const lat=-90+j*STEP;for(let i=0;i<(j===0||j===NY-1?1:NX);
   level:{label:'1.500 m · 850 hPa',min:-50,max:40,ticks:[40,30,20,10,0,-10,-20,-30,-40,-50]},
   upper:{label:'5.500 m · 500 hPa',min:-70,max:0,ticks:[0,-10,-20,-30,-40,-50,-60,-70]}
  };
- // Scala termica originale a gradiente: viola/blu, ciano, bianco, giallo, rosso, rosa.
+ // Scala termica intensa: viola, blu, ciano, verde, giallo, arancio, rosso e magenta.
  // La stessa temperatura ha esattamente lo stesso colore in tutti i livelli.
- const STOPS=[[-70,'#5b246d'],[-60,'#a94dbb'],[-50,'#c977db'],[-45,'#9b4cc7'],[-40,'#7047bc'],[-35,'#42399d'],[-30,'#203c84'],[-25,'#084d9d'],[-20,'#1266b5'],[-15,'#2d8dcc'],[-10,'#66c4e0'],[-5,'#a9e3e7'],[0,'#f1f0e2'],[5,'#f3d790'],[10,'#eda950'],[15,'#e66c35'],[20,'#d33f28'],[25,'#ad2029'],[30,'#b0394c'],[35,'#d06185'],[40,'#ee92b0'],[45,'#c96d8c'],[50,'#944357']].map(([t,hex])=>[t,hex.slice(1).match(/../g).map(v=>parseInt(v,16))]);
+ const STOPS=[[-70,'#51004f'],[-60,'#a00099'],[-50,'#e000e8'],[-45,'#a000ff'],[-40,'#6500e8'],[-35,'#2900c9'],[-30,'#0025e8'],[-25,'#005aff'],[-20,'#009bff'],[-15,'#00dfff'],[-10,'#00e9a5'],[-5,'#00db35'],[0,'#a5f000'],[5,'#ffff00'],[10,'#ffcc00'],[15,'#ff8500'],[20,'#ff4300'],[25,'#f00000'],[30,'#c00000'],[35,'#a00020'],[40,'#e00065'],[45,'#ff008e'],[50,'#990052']].map(([t,hex])=>[t,hex.slice(1).match(/../g).map(v=>parseInt(v,16))]);
  function interpolate(t){let n=1;while(n<STOPS.length-1&&t>STOPS[n][0])n++;const [a,lo]=STOPS[n-1],[b,hi]=STOPS[n],f=clamp((t-a)/(b-a),0,1);return lo.map((v,i)=>Math.round(v+(hi[i]-v)*f));}
  const lut=Array.from({length:481},(_,i)=>interpolate(-70+i/4));
  function thermalColor(t){const {min,max}=MODES[selected];return lut[clamp(Math.round((clamp(t,min,max)+70)*4),0,lut.length-1)];}
