@@ -1124,6 +1124,7 @@ function renderDashboard(){
  const c=cache.get(region);$('cmUpdatedValue').textContent=c&&c.good>0?new Intl.DateTimeFormat('it-IT',{timeZone:'Europe/Rome',hour:'2-digit',minute:'2-digit'}).format(new Date(c.time)):'—';
  $('cmUpdatedCity').textContent=pending.has(region)?'In aggiornamento':c&&c.good>0?(c.good<items().length?'Dati parziali':''):'Dati non disponibili';
 }
+document.getElementById('cmDetail').addEventListener('col-close-detail',()=>{showDetail(null);renderMap();renderDashboard();});
 function closeSide(){}
 function closeSearchPopup(){$('cmSearchPopup').hidden=true;$('cmSearchOpen').setAttribute('aria-expanded','false');}
 $('cmSearchOpen').addEventListener('click',()=>{const el=$('cmSearchPopup'),opening=el.hidden;el.hidden=!opening;$('cmSearchOpen').setAttribute('aria-expanded',String(opening));if(opening){$('cmSearch').focus();}else closeSearch(true);});
@@ -4115,4 +4116,92 @@ setInterval(()=>{if(initialized&&visible&&panel.open&&!document.hidden)refresh()
 </script>
 <!-- Fine conferma uscita -->
 
+
+<!-- Chiusura uniforme finestre -->
+<style>
+/* Pulsanti di chiusura uniformi; nessuna modifica alle previsioni. */
+.col-window-footer{display:flex!important;justify-content:flex-end;align-items:center;padding:8px 10px 10px;clear:both;min-width:0;}
+details:not([open])>.col-window-footer{display:none!important}
+.col-window-close{display:inline-flex!important;align-items:center;justify-content:center;flex-shrink:0;min-height:44px!important;width:auto!important;max-width:100%;margin:0!important;padding:9px 15px!important;border:1px solid #f1c84d!important;border-radius:10px!important;background:#111!important;color:#ffe079!important;font:800 13px/1.2 system-ui,sans-serif!important;letter-spacing:.3px;white-space:nowrap;box-shadow:0 3px 12px #0006;float:none!important;touch-action:manipulation;cursor:pointer}
+.col-window-close:focus-visible{outline:2px solid #fff4bb!important;outline-offset:2px}
+#colWindowFloatingClose{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:99990}
+#colWindowFloatingClose[hidden]{display:none!important}
+.col-dialog-footer{position:sticky!important;bottom:0;z-index:4;display:flex!important;justify-content:flex-end;width:100%;padding:8px 0 0;margin:0!important;float:none!important;background:linear-gradient(transparent,#101820 28%)}
+#cmDetail>.col-window-footer{padding:0;margin-left:auto}
+#cmDetail{flex-wrap:wrap}
+.col-fullscreen-close{display:none!important}
+#climaViewer:fullscreen .col-fullscreen-close,#climaViewer.clima-fullscreen .col-fullscreen-close{display:inline-flex!important;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:1000001}
+
+</style>
+<script>
+(()=>{
+  'use strict';
+  const selector='details,.page:not(#home),#kmArticle,.sisma-map-wrap,#cmSearchPopup,#cmDetail,#tarotGame';
+  const targets=new Map();
+  let active=null, pending=false, floatTarget=null;
+  const $=id=>document.getElementById(id);
+  const closeButton=()=>{const b=document.createElement('button');b.type='button';b.className='col-window-close';b.textContent='✕ CHIUDI';return b;};
+  const visible=e=>e&&e.isConnected&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[hidden]')&&[...ancestors(e)].every(d=>d.tagName!=='DETAILS'||d.open);
+  function* ancestors(e){for(let p=e.parentElement;p;p=p.parentElement)yield p;}
+  function close(e){
+    if(!e||!visible(e))return;
+    if(e.tagName==='DETAILS'){
+      e.open=false;
+      const trigger=e.id==='snowFeature'?$('snowSpecialBtn'):e.id==='snowHunt'?$('snowHuntBtn'):e.querySelector(':scope > summary');
+      trigger?.focus({preventScroll:true});trigger?.scrollIntoView({block:'nearest'});
+    }else if(e.matches('.page')){document.querySelector('nav button[data-page="home"]')?.click();window.scrollTo(0,0);}
+    else if(e.id==='kmArticle')$('kmBack')?.click();
+    else if(e.matches('.sisma-map-wrap'))$('sismaClose')?.click();
+    else if(e.id==='cmSearchPopup'){if(!e.hidden)$('cmSearchOpen')?.click();}
+    else if(e.id==='cmDetail')e.dispatchEvent(new Event('col-close-detail'));
+    else if(e.id==='tarotGame')document.querySelector('nav button[data-page="tarocchi"]')?.click();
+    active=null;schedule();
+  }
+  function ensure(e){
+    if(targets.has(e)&&targets.get(e).parentElement===e)return;
+    const footer=document.createElement(e.id==='cmDetail'?'span':'div');footer.className='col-window-footer';const b=closeButton();footer.append(b);e.append(footer);targets.set(e,footer);
+    b.addEventListener('click',ev=>{ev.stopPropagation();close(e);});
+  }
+  const floating=closeButton();floating.id='colWindowFloatingClose';floating.hidden=true;document.body.append(floating);
+  floating.addEventListener('click',()=>close(floatTarget));
+  // Existing native dialogs retain their own method=dialog behavior, but the
+  // close control is moved to the lower right and remains sticky on scroll.
+  for(const d of document.querySelectorAll('dialog:not(#colExitDialog)')){
+    const form=d.querySelector(':scope > form[method="dialog"]'),b=form?.querySelector('button');
+    if(form&&b){form.classList.add('col-dialog-footer');b.className='col-window-close';b.removeAttribute('style');b.textContent='✕ CHIUDI';b.setAttribute('aria-label','Chiudi finestra');d.append(form);}
+  }
+  const viewer=$('climaViewer'), full=closeButton();
+  if(viewer){full.classList.add('col-fullscreen-close');full.addEventListener('click',()=>{if(document.fullscreenElement===viewer||viewer.classList.contains('clima-fullscreen'))$('climaFull')?.click();});viewer.append(full);}
+  function sync(){
+    pending=false;
+    for(const [e] of targets)if(!e.isConnected)targets.delete(e);
+    document.querySelectorAll(selector).forEach(ensure);
+    const height=window.innerHeight;
+    const intersects=e=>{
+      if(!visible(e)||e.matches('details:not([open]),.page:not(.active)'))return false;
+      const r=e.getBoundingClientRect();const summary=e.matches('details')?e.querySelector(':scope > summary'):null;
+      const top=summary&&summary.getClientRects().length?summary.getBoundingClientRect().bottom:r.top;
+      return r.bottom>Math.max(top,0)+8&&top<height-55&&r.right>0&&r.left<innerWidth;
+    };
+    const candidates=[...targets.keys()].filter(e=>e.id!=='cmSearchPopup'&&intersects(e));
+    const nested=candidates.filter(e=>!candidates.some(other=>other!==e&&e.contains(other)));
+    let chosen=nested.includes(active)?active:null;
+    if(!chosen)chosen=nested.sort((a,b)=>Math.max(0,b.getBoundingClientRect().top)-Math.max(0,a.getBoundingClientRect().top))[0]||null;
+    floatTarget=chosen;
+    const r=chosen?targets.get(chosen).getBoundingClientRect():null;
+    const hideFloating=!chosen||!!document.querySelector('dialog[open],.clima-fullscreen')||!!document.fullscreenElement||!!(r&&r.top>=0&&r.bottom<=height-4&&r.height>0);
+    if(floating.hidden!==hideFloating)floating.hidden=hideFloating;
+  }
+  function schedule(){if(!pending){pending=true;requestAnimationFrame(sync);}}
+  document.addEventListener('toggle',event=>{const e=event.target;if(e.matches('details[open]'))active=e;else if(e===active)active=null;schedule();},true);
+  document.addEventListener('click',event=>{const e=event.target.closest?.(selector);if(e&&e!==$('home'))active=e;schedule();},true);
+  document.addEventListener('close',schedule,true);
+  document.addEventListener('fullscreenchange',schedule);
+  window.addEventListener('scroll',schedule,{passive:true,capture:true});
+  window.addEventListener('resize',schedule,{passive:true});
+  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','class','style']});
+  sync();
+})();
+
+</script>
 </body></html>
