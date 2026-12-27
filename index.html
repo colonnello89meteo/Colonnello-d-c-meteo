@@ -4007,4 +4007,112 @@ setInterval(()=>{if(initialized&&visible&&panel.open&&!document.hidden)refresh()
 #trendData .trend-table-note{color:#dfc58e;text-align:center;font-size:11px;line-height:1.45;margin:10px 0 2px}
 #trend10>p.muted{color:#bdb29e;font-size:11px}
 </style>
+<!-- Conferma uscita Android / PWA - Colonnello dêc Meteo -->
+<style id="colExitStyle">
+#colExitDialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(90vw,360px);max-width:90vw;max-height:calc(100dvh - 28px);padding:24px 18px 20px;background:#111;color:#fff;border:1px solid #ffd700;border-radius:20px;box-shadow:0 12px 45px #000b;font-family:inherit;text-align:center;overflow:auto;z-index:2147483647}
+#colExitDialog::backdrop{background:rgba(0,0,0,.72)}
+#colExitDialog .col-exit-icon{display:block;width:40px;height:40px;margin:0 auto 13px;color:#ffd700}
+#colExitDialog h2{color:#ffd700;font-size:19px;line-height:1.3;margin:0 0 16px;font-weight:800}
+#colExitDialog p{color:#fff;font-size:17px;font-weight:700;line-height:1.4;margin:0 0 22px}
+#colExitDialog .col-exit-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#colExitDialog button{box-sizing:border-box;min-height:48px;width:100%;margin:0;padding:10px 5px;border:1px solid #ffd700;border-radius:10px;background:#111;color:#ffd700;font:700 13px/1.2 inherit;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;box-shadow:none}
+#colExitDialog #colExitYes{background:#ffd700;color:#111}
+#colExitDialog button:focus-visible{outline:2px solid white;outline-offset:3px}
+#colExitHint{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:2147483647;background:#111;color:#ffd700;border:1px solid #ffd700;border-radius:12px;padding:12px 16px;width:max-content;max-width:85vw;text-align:center;font-size:14px;box-shadow:0 4px 20px #0009}
+#colExitHint[hidden],#colExitDialog:not([open]){display:none!important}
+</style>
+<dialog id="colExitDialog" aria-labelledby="colExitTitle" aria-describedby="colExitQuestion">
+  <svg class="col-exit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg>
+  <h2 id="colExitTitle">Colonnello dêc Meteo</h2>
+  <p id="colExitQuestion">Vuoi veramente chiudere l'app?</p>
+  <div class="col-exit-actions">
+    <button id="colExitNo" type="button" autofocus>NO, RIMANI</button>
+    <button id="colExitYes" type="button">SÌ, ESCI</button>
+  </div>
+</dialog>
+<div id="colExitHint" role="status" hidden>Premi ancora Indietro per uscire.</div>
+<script id="colExitNavigation">
+(()=>{
+  'use strict';
+  const android=/Android/i.test(navigator.userAgent);
+  const installed=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||document.referrer.startsWith('android-app://');
+  if(!android&&!installed)return;
+  const dialog=document.getElementById('colExitDialog'),hint=document.getElementById('colExitHint');
+  const flag='__colonnelloExit20261227';
+  let leaving=false, lastFocus=null, openedDetails=[];
+  const oldState=()=>history.state&&typeof history.state==='object'?{...history.state}:{};
+  const guard=()=>{
+    if(history.state?.[flag]==='guard')return;
+    history.replaceState({...oldState(),[flag]:'root'},'');
+    history.pushState({...oldState(),[flag]:'guard'},'');
+  };
+  const dismiss=()=>{
+    if(dialog.open)dialog.close();
+    if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});
+  };
+  const show=()=>{
+    if(dialog.open)return;
+    lastFocus=document.activeElement;
+    dialog.showModal();
+  };
+  document.addEventListener('toggle',event=>{
+    const d=event.target;
+    if(d.tagName!=='DETAILS')return;
+    openedDetails=openedDetails.filter(x=>x!==d);
+    if(d.open)openedDetails.push(d);
+  },true);
+  const backInside=()=>{
+    if(dialog.open){dismiss();return true;}
+    const other=[...document.querySelectorAll('dialog[open]')].filter(d=>d!==dialog).pop();
+    if(other){other.close();return true;}
+    const page=document.querySelector('.page.active');
+    if(page&&page.id!=='home'){
+      document.querySelector('nav button[data-page="home"]')?.click();return true;
+    }
+    const article=document.getElementById('kmArticle'), knowledge=document.getElementById('conoscenzaMeteoPanel');
+    if(knowledge?.open&&article&&!article.hidden){document.getElementById('kmBack')?.click();return true;}
+    const full=document.querySelector('.clima-fullscreen');
+    if(full){full.classList.remove('clima-fullscreen');return true;}
+    const map=document.getElementById('sismaClose');
+    if(map&&map.getClientRects().length){map.click();return true;}
+    const search=document.getElementById('cmSearchPopup');
+    if(search&&!search.hidden){document.getElementById('cmSearchOpen')?.click();return true;}
+    const visible=d=>d.open&&d.isConnected&&d.getClientRects().length&&(!d.parentElement.closest('details')||d.parentElement.closest('details').open);
+    const last=openedDetails.filter(visible).pop()||[...(page||document).querySelectorAll('details[open]')].filter(visible).pop();
+    if(last){last.open=false;return true;}
+    return false;
+  };
+  document.getElementById('colExitNo').addEventListener('click',dismiss);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
+  document.getElementById('colExitYes').addEventListener('click',()=>{
+    dismiss();leaving=true;
+    // A native app exit bridge may be exposed by an Android shell.
+    if(typeof navigator.app?.exitApp==='function'){navigator.app.exitApp();return;}
+    // Remove only this app's history guard before handing control to Android.
+    if(history.state?.[flag]==='guard')history.back();
+    else finishExit();
+  });
+  const finishExit=()=>{
+    if(history.length>2){history.back();}
+    if(installed){try{window.close();}catch{}}
+    // TWA/PWA cannot force Android to finish its Activity from JavaScript.
+    // If the host remains open, allow the next system Back without intercepting.
+    setTimeout(()=>{if(leaving&&!document.hidden)hint.hidden=false;},400);
+  };
+  window.addEventListener('popstate',event=>{
+    if(leaving){if(event.state?.[flag]==='root')finishExit();return;}
+    if(event.state?.[flag]!=='root')return;
+    guard();
+    if(!backInside())show();
+  });
+  // Returning from Android's background re-arms the confirmation for a new session.
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&leaving){leaving=false;hint.hidden=true;guard();}
+  });
+  window.addEventListener('pageshow',e=>{if(e.persisted){leaving=false;hint.hidden=true;guard();}});
+  try{guard();}catch(e){console.warn('Conferma uscita non disponibile',e);}
+})();
+</script>
+<!-- Fine conferma uscita -->
+
 </body></html>
