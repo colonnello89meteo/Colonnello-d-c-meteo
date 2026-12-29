@@ -1532,7 +1532,7 @@ setInterval(()=>{if(!document.hidden)refreshSea();},15*60*1000);
     <div class="rif-order"><label for="rifOrder">Ordina per</label><select id="rifOrder"><option value="snow">Neve prevista</option><option value="temp">Temperatura più bassa</option><option value="rain">Pioggia prevista</option><option value="wind">Vento più forte</option><option value="name">Nome</option><option value="alt">Altitudine</option></select></div>
     <p id="rifStatus" role="status" aria-live="polite">Apri per aggiornare i dati.</p>
     <div id="rifList"></div>
-    <p class="rif-note">Temperature e previsioni modellistiche alla quota indicata, non misure in loco. Neve fresca in cm, non spessore al suolo. Precipitazioni accumulate nelle prossime 24/48 ore; gli estremi sono riferiti al periodo selezionato. In montagna le condizioni possono variare rapidamente: consultare bollettini ufficiali e valanghe. La presenza in elenco non indica che il rifugio sia aperto.</p>
+    <p class="rif-note">Temperature e previsioni modellistiche alla quota indicata, non misure in loco. Neve fresca in cm, non spessore al suolo. Precipitazioni accumulate nelle prossime 24/48 ore; gli estremi sono riferiti al periodo selezionato. In caso di fase incoerente con temperature orarie sottozero e quota del rifugio, gli accumuli sono stimati (0,7 cm di neve per mm di equivalente liquido). Pioggia gelata e fase mista restano possibili. In montagna le condizioni possono variare rapidamente: consultare bollettini ufficiali e valanghe. La presenza in elenco non indica che il rifugio sia aperto.</p>
     <p class="rif-note">Fonti: <a href="https://open-meteo.com/en/docs/ecmwf-api" target="_blank" rel="noopener">Open-Meteo / ECMWF IFS</a> · <a href="https://www.prenotarifugi.cai.it/" target="_blank" rel="noopener">CAI</a> · gestori dei rifugi.</p>
   </div>
 </details>
@@ -1689,18 +1689,43 @@ const valid=x=>typeof x==='number'&&Number.isFinite(x);
 const fmt=(x,u,d=0)=>valid(x)?x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d})+' '+u:'—';
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 const condition=c=>!valid(c)?['','Non disponibile']:c===0?['☀️','Sereno']:c===1?['🌤️','Poco nuvoloso']:c===2?['⛅','Nuvoloso']:c===3?['☁️','Coperto']:c===45||c===48?['🌫️','Nebbia']:c>=95?['⛈️','Temporali']:c>=71&&c<=77||c===85||c===86?['🌨️','Neve']:c===66||c===67||c===56||c===57?['🌧️','Precipitazioni gelate']:c>=51&&c<=67||c>=80&&c<=82?['🌧️','Pioggia']:['','Condizioni variabili'];
-function aggregate(h,start,duration){
+// Reconcile the model's grid-cell precipitation phase with the hut elevation.
+function hourlyPhase(h,i,z){
+ const positive=v=>valid(v)?Math.max(0,v):null;
+ const p=positive(h.precipitation?.[i]),s=positive(h.snowfall?.[i]);
+ const r=positive(h.rain?.[i]),sh=positive(h.showers?.[i]);
+ const liquid=r!==null&&sh!==null?r+sh:p!==null&&s!==null?Math.max(0,p-s/0.7):null;
+ const total=p!==null?p:s!==null&&liquid!==null?s/0.7+liquid:null;
+ if(total===0&&(s===null||s===0)&&(liquid===null||liquid===0))return {snow:0,rain:0,estimated:false};
+ const prev=h.time?.[i]-h.time?.[i-1]===3600?i-1:-1;
+ const temps=[h.temperature_2m?.[prev],h.temperature_2m?.[i]];
+ const freezes=[h.freezing_level_height?.[prev],h.freezing_level_height?.[i]].filter(valid);
+ const code=h.weather_code?.[i];
+ // Keep explicitly forecast freezing rain/drizzle, or a zero level well above the hut.
+ const frozenLiquid=[56,57,66,67].includes(code);
+ const cold=temps.every(valid)&&!frozenLiquid&&(freezes.length
+   ?Math.max(...temps)<=-1&&Math.max(...freezes)<=z+150
+   :Math.max(...temps)<=-2);
+ if(cold&&total!==null&&total>0&&(liquid===null||liquid>0.0001||s===null)){
+   return {snow:total*0.7,rain:0,estimated:true};
+ }
+ return {snow:s,rain:liquid,estimated:false};
+}
+function aggregate(h,start,duration,z){
  const end=start+duration*3600,t=h?.time;if(!Array.isArray(t))return {};
  const intervals=t.map((v,i)=>({i,t:v,w:Math.max(0,Math.min(v,end)-Math.max(v-3600,start))/3600})).filter(x=>x.w>0);
  const points=t.map((v,i)=>({i,t:v})).filter(x=>x.t>=start&&x.t<=end);
  const instant=(key,fn)=>{const vals=points.map(x=>h[key]?.[x.i]);return vals.length&&vals.every(valid)?fn(...vals):null};
  const sum=key=>{if(Math.abs(intervals.reduce((a,x)=>a+x.w,0)-duration)>0.001||!intervals.every(x=>valid(h[key]?.[x.i])))return null;return intervals.reduce((a,x)=>a+Math.max(0,h[key][x.i])*x.w,0)};
- const precip=sum('precipitation'),snow=sum('snowfall'),r=sum('rain'),showers=sum('showers');
- const rain=valid(r)&&valid(showers)?r+showers:valid(precip)&&valid(snow)?Math.max(0,precip-snow/0.7):valid(r)?r:null;
+ const precip=sum('precipitation');
+ const phases=intervals.map(x=>({...hourlyPhase(h,x.i,z),w:x.w}));
+ const complete=Math.abs(intervals.reduce((a,x)=>a+x.w,0)-duration)<=0.001;
+ const phaseSum=key=>complete&&phases.every(x=>valid(x[key]))?phases.reduce((a,x)=>a+x[key]*x.w,0):null;
+ const snow=phaseSum('snow'),rain=phaseSum('rain'),phaseEstimated=phases.some(x=>x.estimated);
  const codes=points.map(x=>h.weather_code?.[x.i]).filter(valid);
  const labels=[...new Set(codes.map(c=>condition(c)[1]))];
  const dominant=codes.length?codes.slice().sort((a,b)=>{const rank=c=>c>=95?6:(c>=71&&c<=77||c===85||c===86)?5:c>=51?4:c>=45?3:c>=2?2:1;return rank(b)-rank(a)})[0]:null;
- return {min:instant('temperature_2m',Math.min),max:instant('temperature_2m',Math.max),snow,rain,precip,wind:instant('wind_speed_10m',Math.max),gust:instant('wind_gusts_10m',Math.max),cloud:instant('cloud_cover',(...v)=>v.reduce((a,x)=>a+x,0)/v.length),humidity:instant('relative_humidity_2m',(...v)=>v.reduce((a,x)=>a+x,0)/v.length),freeze:instant('freezing_level_height',Math.min),visibility:instant('visibility',Math.min),code:dominant,labels};
+ return {min:instant('temperature_2m',Math.min),max:instant('temperature_2m',Math.max),snow,rain,precip,phaseEstimated,wind:instant('wind_speed_10m',Math.max),gust:instant('wind_gusts_10m',Math.max),cloud:instant('cloud_cover',(...v)=>v.reduce((a,x)=>a+x,0)/v.length),humidity:instant('relative_humidity_2m',(...v)=>v.reduce((a,x)=>a+x,0)/v.length),freeze:instant('freezing_level_height',Math.min),visibility:instant('visibility',Math.min),code:dominant,labels};
 }
 function get(h){return weather.get(h[6])?.[period]}
 function rank(h){const d=get(h)||{};switch(order.value){case 'snow':return d.snow;case 'temp':return weather.get(h[6])?.now?.temp;case 'rain':return d.rain;case 'wind':return d.wind;case 'alt':return h[3];default:return null}}
@@ -1736,6 +1761,7 @@ function render(){
    cell('Vento max',fmt(d.wind,'km/h'),10);
    cell('Pioggia',fmt(d.rain,'mm',1),4);
    cell('Neve',fmt(d.snow,'cm',1),7,'rif-snow');
+   if(d.phaseEstimated){grid.title='Fase delle precipitazioni stimata alla quota del rifugio';grid.setAttribute('aria-label',grid.title);}
    card.append(grid);list.append(card);
  }
 }
@@ -1745,17 +1771,17 @@ async function load(force=false){
  const start=Math.floor(Date.now()/1000);
  const base={latitude:huts.map(h=>h[4]).join(','),longitude:huts.map(h=>h[5]).join(','),elevation:huts.map(h=>h[3]).join(','),models:'ecmwf_ifs',timezone:'GMT',timeformat:'unixtime',forecast_days:'4',temperature_unit:'celsius',wind_speed_unit:'kmh',precipitation_unit:'mm'};
  const common='temperature_2m,weather_code,precipitation,snowfall,rain,wind_speed_10m,wind_gusts_10m,cloud_cover';
- async function request(extra){
-  const q=new URLSearchParams({...base,hourly:common+(extra?',showers,relative_humidity_2m,freezing_level_height,visibility':''),current:'temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,cloud_cover'+(extra?',relative_humidity_2m':'')});
+ async function request(extra,freeze=false){
+  const q=new URLSearchParams({...base,hourly:common+(extra?',showers,relative_humidity_2m,freezing_level_height,visibility':freeze?',freezing_level_height':''),current:'temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m,cloud_cover'+(extra?',relative_humidity_2m':'')});
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),22000);
   try{const response=await fetch('https://api.open-meteo.com/v1/forecast?'+q,{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);const json=await response.json();if(!Array.isArray(json)||json.length!==huts.length)throw Error('Risposta incompleta');return json}finally{clearTimeout(timer)}
  }
  try{
-  let data;try{data=await request(true)}catch(e){data=await request(false)}
+  let data;try{data=await request(true)}catch(e){try{data=await request(false,true)}catch(e){data=await request(false)}}
   const next=new Map();
   huts.forEach((h,i)=>{
     const x=data[i]||{},c=x.current||{};
-    next.set(h[6],{now:{temp:c.temperature_2m,code:c.weather_code,isDay:c.is_day,wind:c.wind_speed_10m,gust:c.wind_gusts_10m,cloud:c.cloud_cover,humidity:c.relative_humidity_2m},24:aggregate(x.hourly,start,24),48:aggregate(x.hourly,start,48)});
+    next.set(h[6],{now:{temp:c.temperature_2m,code:c.weather_code,isDay:c.is_day,wind:c.wind_speed_10m,gust:c.wind_gusts_10m,cloud:c.cloud_cover,humidity:c.relative_humidity_2m},24:aggregate(x.hourly,start,24,h[3]),48:aggregate(x.hourly,start,48,h[3])});
   });
   const usable=[...next.values()].some(d=>valid(d.now.temp)||valid(d[48].snow)||valid(d[48].min));if(!usable)throw Error('Dati vuoti');
   weather=next;last=Date.now();
