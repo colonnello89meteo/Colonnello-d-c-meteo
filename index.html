@@ -1961,6 +1961,38 @@ document.addEventListener('visibilitychange',()=>document.body.classList.toggle(
 window.trendRealWeatherIcon=(code)=>icon(code,1);
 function describe(code){if(!Number.isFinite(code))return 'Dato non disponibile';if(code===0)return"Sereno";if([1,2,3].includes(code))return"Nuvolosità variabile";if([45,48].includes(code))return"Nebbia";if(code>=51&&code<=67)return"Pioggia o pioviggine";if(code>=71&&code<=77)return"Neve";if(code>=80&&code<=82)return"Rovesci";if(code>=85&&code<=86)return"Rovesci nevosi";if(code>=95)return"Temporali";return"Condizioni variabili"}
 
+// Keep the precipitation artwork and units consistent with the modeled phase.
+function colPrecipPhase(code,rain,snow){
+ const hasRain=Number.isFinite(rain)&&rain>0,hasSnow=Number.isFinite(snow)&&snow>0;
+ const knownRain=Number.isFinite(rain),knownSnow=Number.isFinite(snow);
+ const snowCode=[71,73,75,77,85,86].includes(code);
+ const rainCode=[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code);
+ if(hasRain&&hasSnow)return {code:71,mixed:true,label:'Pioggia e neve previste'};
+ if(hasSnow){
+  if(!knownRain)return {code:snowCode?code:71,mixed:false,label:'Neve · quantità di pioggia N/D'};
+  return {code:snowCode?code:71,mixed:false,label:'Neve'};
+ }
+ if(hasRain&&knownSnow){
+  const corrected=rainCode||code>=95?code:61;
+  return {code:corrected,mixed:false,label:([56,57,66,67].includes(corrected)?'Pioggia gelata':describe(corrected))+(snowCode?' · codice neve discordante; neve fresca prevista 0,0 cm':'')};
+ }
+ if(snowCode&&knownSnow&&snow===0)return {code,mixed:false,label:'Neve indicata dal modello · quantità di neve fresca 0,0 cm'};
+ return {code,mixed:false,label:describe(code)};
+}
+function colPhaseIcon(phase,isDay=1,wind=0){
+ if(phase.mixed)return `<img loading="lazy" decoding="async" class="real-weather" src="${realisticWeatherImages[8]}" alt="" aria-hidden="true">`;
+ return icon([56,57,66,67].includes(phase.code)?61:phase.code,isDay,wind);
+}
+function colRainAmount(rain,showers){
+ return Number.isFinite(rain)&&Number.isFinite(showers)?Math.max(0,rain)+Math.max(0,showers):null;
+}
+function colPrecipAmount(value,unit,showZero=false){
+ if(!Number.isFinite(value)||value<0)return 'N/D';
+ if(value===0&&!showZero)return '—';
+ if(value>0&&value<0.1)return '&lt; 0,1 '+unit;
+ return value.toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1})+' '+unit;
+}
+
 let weatherSeq=0, weatherAbort, lastAlerts=[], notified=new Set();
 let weatherPendingKey='', weatherLastKey='', weatherLastSuccess=0, selectedElevation=null, selectedElevationKey='';
 function colElevationFor(key){return key===selectedElevationKey&&Number.isFinite(selectedElevation)?selectedElevation:null;}
@@ -2131,8 +2163,8 @@ const h=d.hourly;
 const dayHours=h.time.map((t,j)=>t.startsWith(date+"T")?j:-1).filter(j=>j>=0);
 const dailyTotal=keys=>dayHours.length>=23 && keys.every(k=>dayHours.every(j=>Number.isFinite(h[k]?.[j]))) ? dayHours.reduce((sum,j)=>sum+keys.reduce((v,k)=>v+h[k][j],0),0):null;
 const rainTotal=dailyTotal(["rain","showers"]), snowTotal=dailyTotal(["snowfall"]);
-const amountFormat=v=>v.toLocaleString("it-IT",{maximumFractionDigits:1});
-const amounts=[rainTotal!==null&&rainTotal>=0.05?`<small class="daily-rain" title="Pioggia totale prevista">${amountFormat(rainTotal)} mm</small>`:"",snowTotal!==null&&snowTotal>=0.05?`<small class="daily-snow" title="Neve fresca totale prevista">${amountFormat(snowTotal)} cm</small>`:""].join("");
+const dayPhase=colPrecipPhase(d.daily.weather_code?.[i],rainTotal,snowTotal);
+const amounts=[rainTotal>0?`<small class="daily-rain" title="Pioggia totale prevista">${colPrecipAmount(rainTotal,'mm')}</small>`:"",snowTotal>0?`<small class="daily-snow" title="Neve fresca totale prevista">${colPrecipAmount(snowTotal,'cm')}</small>`:""].join("");
 const wetHours=dayHours.filter(j=>Number.isFinite(h.precipitation?.[j])&&h.precipitation[j]>=0.1);
 const representativeHours=wetHours.length?wetHours:dayHours;
 let windX=0,windY=0,windN=0;
@@ -2152,15 +2184,17 @@ const snowLevelMarkup=wetHours.length?`<span class="forecast-snow-level" title="
  const rows=()=>dayHours.map(j=>{
  const t=h.time[j];
 const code=h.weather_code?.[j];
-const symbol=icon(code,h.is_day?.[j],h.wind_speed_10m?.[j]);
-const rain=Number.isFinite(h.rain?.[j])&&Number.isFinite(h.showers?.[j])?(h.rain[j]+h.showers[j]).toLocaleString("it-IT",{minimumFractionDigits:1,maximumFractionDigits:1}):"—";
-const snow=Number.isFinite(h.snowfall?.[j])?h.snowfall[j].toLocaleString("it-IT",{minimumFractionDigits:1,maximumFractionDigits:1}):"—";
+const rainValue=colRainAmount(h.rain?.[j],h.showers?.[j]),snowValue=h.snowfall?.[j];
+const phase=colPrecipPhase(code,rainValue,snowValue);
+const symbol=colPhaseIcon(phase,h.is_day?.[j],h.wind_speed_10m?.[j]);
+const rain=colPrecipAmount(rainValue,'mm');
+const snow=colPrecipAmount(snowValue,'cm',phase.label.startsWith('Neve indicata dal modello'));
 return `<tr style="border-bottom:1px solid #345c7b">
 <td style="padding:10px 4px">${t.slice(11,16)}</td>
-<td title="${describe(code)}" style="font-size:24px">${symbol}</td>
+<td title="${phase.label}" aria-label="${phase.label}" style="font-size:24px">${symbol}</td>
 <td>${!Number.isFinite(h.temperature_2m?.[j])?"—":Math.round(h.temperature_2m[j])+"°"}</td>
-<td>${rain} mm</td>
-<td>${snow} cm</td>
+<td>${rain}</td>
+<td>${snow}</td>
 <td>${h.relative_humidity_2m?.[j]==null?"—":Math.round(h.relative_humidity_2m[j])+"%"}</td>
 <td>${h.wind_speed_10m?.[j]==null?"—":h.wind_speed_10m[j].toFixed(1)+" km/h"}</td>
 </tr>`;
@@ -2171,7 +2205,7 @@ return `<tr style="border-bottom:1px solid #345c7b">
 <summary class="forecast-summary">
 <span class="forecast-date"><b>${i===0?"OGGI":i===1?"DOMANI":new Date(date+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short"}).replace(".","").toUpperCase()}</b><small>${new Date(date+"T12:00:00").toLocaleDateString("it-IT",{day:"numeric",month:"short"})}</small></span>
 <span class="daily-amounts">${amounts}</span>
-<span class="forecast-symbol" title="${describe(d.daily.weather_code?.[i])}"><span class="premium-weather" aria-hidden="true">${icon(d.daily.weather_code?.[i],1,forecastWind)}</span></span>
+<span class="forecast-symbol" title="${dayPhase.label}" aria-label="${dayPhase.label}"><span class="premium-weather" aria-hidden="true">${colPhaseIcon(dayPhase,1,forecastWind)}</span></span>
 <span class="forecast-min"><small class="forecast-temp-label">MIN</small>${d.daily.temperature_2m_min?.[i]==null?"—":Math.round(d.daily.temperature_2m_min?.[i])+"°"}</span><span class="forecast-gradient" aria-hidden="true"></span><span class="forecast-max"><small class="forecast-temp-label">MAX</small>${d.daily.temperature_2m_max?.[i]==null?"—":Math.round(d.daily.temperature_2m_max?.[i])+"°"}</span>
 <span class="click-hint" aria-hidden="true">Clicca qui ›</span>
 <span class="forecast-reliability" title="Indice indicativo basato sulla distanza temporale, non una probabilità verificata"><span>Indice temporale</span><span class="reliability-track" aria-hidden="true"><i style="width:${[95,90,85,75,65][i]??65}%;background:${i<3?'#65c88a':i===3?'#e6c45b':'#ed9a50'}"></i></span><b style="color:${i<3?'#65c88a':i===3?'#e6c45b':'#ed9a50'}">${[95,90,85,75,65][i]??65}%</b></span>
@@ -2689,7 +2723,7 @@ header #colonPhraseOpen{margin-left:auto;flex:0 0 clamp(98px,32vw,150px);min-hei
  const panel=document.getElementById('trend10'),out=document.getElementById('trendData'),city=document.getElementById('city');
  let seq=0, controller,loadedKey='',loadedAt=0,pendingKey='';
  const temp=v=>Number.isFinite(v)?Math.round(v)+'°':'—';
- const precip=(rain,showers,snow)=>{const fmt=v=>v.toLocaleString('it-IT',{maximumFractionDigits:2});if(!Number.isFinite(snow))return '—';if(snow>0)return snow.toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1})+' cm';if(!Number.isFinite(rain)||!Number.isFinite(showers))return '—';return fmt(rain+showers)+' mm';};
+ const precip=(rain,showers,snow)=>{const liquid=colRainAmount(rain,showers);if(snow>0)return colPrecipAmount(snow,'cm').replace('&lt;','<');if(liquid>0)return colPrecipAmount(liquid,'mm').replace('&lt;','<');return Number.isFinite(snow)&&Number.isFinite(liquid)?'—':'N/D';};
  function cell(tag,text,cls){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==null)el.textContent=text;return el;}
  async function refresh(){
   const key=city.value;
@@ -2714,8 +2748,9 @@ header #colonPhraseOpen{margin-left:auto;flex:0 0 clamp(98px,32vw,150px);min-hei
     const row=body.insertRow(), date=new Date(d.time[i]+'T12:00:00');
     const day=cell('th',date.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}),'trend-date');day.scope='row';
     const code=d.weather_code?.[i], symbol=cell('td',null,'trend-symbol');
-    const ico=cell('span',null,'trend-icon');ico.innerHTML=Number.isFinite(code)?window.trendRealWeatherIcon(code):'—';
-    ico.setAttribute('role','img');ico.setAttribute('aria-label',Number.isFinite(code)?describe(code):'Dato non disponibile');symbol.title=ico.getAttribute('aria-label');symbol.append(ico);
+    const phase=colPrecipPhase(code,colRainAmount(d.rain_sum?.[i],d.showers_sum?.[i]),d.snowfall_sum?.[i]);
+    const ico=cell('span',null,'trend-icon');ico.innerHTML=colPhaseIcon(phase);
+    ico.setAttribute('role','img');ico.setAttribute('aria-label',phase.label);symbol.title=ico.getAttribute('aria-label');symbol.append(ico);
     row.append(day,symbol,cell('td',temp(d.temperature_2m_min?.[i]),'trend-min'),cell('td',temp(d.temperature_2m_max?.[i]),'trend-max'),cell('td',precip(d.rain_sum?.[i],d.showers_sum?.[i],d.snowfall_sum?.[i]),'trend-precip'));
    }
    const note=document.createElement('p');note.className='trend-table-note';note.textContent='Pioggia in mm · Neve fresca in cm (priorità alla neve in caso di precipitazioni miste) · Affidabilità medio-bassa';
