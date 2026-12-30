@@ -766,14 +766,19 @@ body[data-col-weather] #colChristmasWeather{display:block}
  <div class="sm-segments sm-mode" role="group" aria-label="Tipo di previsione">
   <button type="button" data-sm-mode="hour" aria-pressed="true">Neve oraria · cm/h</button><button type="button" data-sm-mode="total" aria-pressed="false">Accumulo totale · cm</button>
  </div>
+ <div class="sm-segments sm-style" role="group" aria-label="Tipo di cartografia">
+  <button type="button" data-sm-style="topo" aria-pressed="true">⛰ Topografica</button><button type="button" data-sm-style="street" aria-pressed="false">🗺 Stradale</button>
+ </div>
  <form id="smSearchForm"><input id="smSearch" type="search" placeholder="Cerca una località" aria-label="Cerca una località"><button type="submit" aria-label="Cerca">⌕</button><button type="button" id="smHome" aria-label="Località selezionata nell’app" title="Località selezionata">⌖</button></form>
  <div id="smSearchResults" hidden></div>
  <div class="sm-mapframe">
   <canvas id="smCanvas" tabindex="0" role="img" aria-label="Mappa della neve. Tocca per selezionare un punto, trascina il mirino per spostarlo; trascina la cartina per esplorare. Usa i tasti freccia per spostare il puntatore."></canvas>
   <div class="sm-maptools"><button id="smZoomIn" type="button" aria-label="Ingrandisci">+</button><button id="smZoomOut" type="button" aria-label="Riduci">−</button><button id="smFocus" type="button" aria-label="Zoom sulla località selezionata" title="Zoom sulla località">◎</button><button id="smReset" type="button" aria-label="Ripristina inquadratura" title="Vista panoramica">↺</button></div>
   <div class="sm-mapguide">Tocca per selezionare · due dita per zoomare</div>
-  <span class="sm-credit">Natural Earth</span>
+  <div class="sm-credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a><span id="smTopoCredit"> · <a href="https://opentopomap.org/about" target="_blank" rel="noopener">© OpenTopoMap (CC BY-SA)</a> · SRTM</span><span id="smNaturalCredit" hidden> · Natural Earth</span></div>
  </div>
+ <div class="sm-map-options"><label for="smOpacity">Visibilità neve</label><input id="smOpacity" type="range" min="0" max="85" step="5" value="50" aria-label="Opacità della neve"><output id="smOpacityValue" for="smOpacity">50%</output></div>
+ <div id="smTileStatus" class="sm-minor" role="status">Caricamento cartografia…</div>
  <div class="sm-legend"><div id="smLegendTitle">Neve nell'ora · cm/h</div><div id="smLegendBar"></div><div id="smLegendLabels"></div></div>
  <div class="sm-time"><div class="sm-times"><strong id="smValidTime">—</strong><span id="smLead">+1 h</span></div>
   <div class="sm-player"><button type="button" id="smPrev" aria-label="Ora precedente">‹</button><button type="button" id="smPlay" aria-label="Avvia animazione">▶</button><button type="button" id="smNext" aria-label="Ora successiva">›</button><input id="smRange" aria-label="Ora di previsione" type="range" min="1" max="120" value="1" step="1"></div>
@@ -785,7 +790,7 @@ body[data-col-weather] #colChristmasWeather{display:block}
   <p id="smPointStatus" class="sm-minor" role="status">Sposta il puntatore per leggere la previsione.</p>
  </div>
  <div id="smStatus" role="status" class="sm-status">Caricamento…</div>
- <p class="sm-minor">Fonte: ECMWF IFS / Open-Meteo. Neve fresca prevista, non manto al suolo. Colori interpolati su una griglia indicativa: lo zoom non aumenta la risoluzione della griglia. Per il dato locale usa il mirino. Orari italiani. L'animazione mostra l'evoluzione oraria prevista, non un radar osservato.</p>
+ <p class="sm-minor">Fonte: ECMWF IFS / Open-Meteo. Neve fresca prevista, non manto al suolo. Colori interpolati su una griglia indicativa: lo zoom mostra città, comuni, frazioni e strade censiti nella cartografia, ma non aumenta la risoluzione meteorologica. Per il dato locale usa il mirino. Cartografia OpenStreetMap / OpenTopoMap; in assenza di collegamento viene mostrata la mappa essenziale Natural Earth. Orari italiani. L'animazione mostra l'evoluzione oraria prevista, non un radar osservato.</p>
  <div class="sm-footer"><button id="smRefresh" type="button">↻ Aggiorna</button><button id="smClose" type="button">✕ CHIUDI</button></div>
 </dialog>
 <details id="snowFeature"><summary>La Prima Neve del Colonnello</summary><div class="card" id="snowPanel">
@@ -4483,7 +4488,14 @@ details:not([open])>.col-window-footer{display:none!important}
 #colSnowMap #smFocus{color:#ffda56;border-color:#c5a447}
 #colSnowMap .sm-mapguide{max-width:calc(100% - 65px)}
 #colSnowMap .sm-mapguide{position:absolute;left:8px;top:8px;color:#e5f3ff;background:#061727bb;border-radius:6px;padding:5px 7px;font-size:10px;pointer-events:none}
-#colSnowMap .sm-credit{position:absolute;bottom:3px;right:5px;font-size:8px;color:#a6b9c9;background:#071e2b9e;padding:2px 3px;pointer-events:none}
+#colSnowMap .sm-credit{position:absolute;bottom:0;right:0;max-width:100%;font-size:10px;line-height:1.3;color:#e5edf5;background:#0b1b2de8;padding:3px 6px;border-radius:6px 0 0 0;text-align:right;z-index:2}
+#colSnowMap .sm-credit a{color:#e5edf5;text-decoration:underline}
+#colSnowMap .sm-map-options{display:flex;align-items:center;gap:8px;margin:9px 0 2px;color:#c0d8e8;font-size:11px}
+#smOpacity{flex:1;min-width:0;width:100%;accent-color:#58caff}
+#smOpacityValue{min-width:34px;text-align:right;color:#80dafa;font-weight:700}
+#smTileStatus{margin:4px 0 7px!important;min-height:1.35em}
+#colSnowMap .sm-style{margin-top:7px}
+#colSnowMap .sm-style button{font-size:12px}
 #colSnowMap .sm-legend{margin:9px 0 10px;color:#c0d8e8;font-size:11px}
 #smLegendTitle{font-weight:700;margin-bottom:5px}
 #smLegendBar{height:9px;border-radius:4px}
@@ -4517,9 +4529,9 @@ details:not([open])>.col-window-footer{display:none!important}
 'use strict';
 const el=id=>document.getElementById(id), d=el('colSnowMap'), cv=el('smCanvas'), ctx=cv.getContext('2d'), icon=el('snowMapBtn');
 const regions={
- italy:{title:'Italia',west:5,east:20,south:35,north:49,nx:16,ny:15,center:[12.5,42],cos:.74},
- europe:{title:'Europa',west:-30,east:48,south:30,north:74,nx:14,ny:12,center:[9,52],cos:.65},
- world:{title:'Mondo',west:-180,east:180,south:-80,north:80,nx:19,ny:9,center:[0,0],cos:1}
+ italy:{title:'Italia',west:5,east:20,south:35,north:49,nx:16,ny:15,center:[12.5,42.4]},
+ europe:{title:'Europa',west:-30,east:48,south:30,north:74,nx:14,ny:12,center:[9,58.4]},
+ world:{title:'Mondo',west:-180,east:180,south:-80,north:80,nx:19,ny:9,center:[0,0]}
 };
 const labels={
  italy:[['Torino',7.68,45.07],['Milano',9.19,45.46],['Bolzano',11.35,46.50],['Venezia',12.32,45.44],['Genova',8.95,44.41],['Bologna',11.34,44.49],['Firenze',11.25,43.77],['Ancona',13.51,43.62],['Roma',12.50,41.90],['Napoli',14.27,40.85],['Bari',16.87,41.12],['L’Aquila',13.40,42.35],['Campobasso',14.66,41.56],['Potenza',15.8,40.64],['Cagliari',9.12,39.22],['Palermo',13.36,38.12],['Catania',15.09,37.50],['Reggio C.',15.65,38.11],['Sovramonte',11.78,46.06],['Cortina',12.14,46.54],['Livigno',10.14,46.54],['Aosta',7.32,45.74],['Trento',11.12,46.07]],
@@ -4533,6 +4545,73 @@ let region='italy',mode='hour',hour=1,base=0,zoom=1,center=[...regions.italy.cen
  const pointers=new Map();
 const mem=new Map(), pCache=new Map(), raster=document.createElement('canvas'), rc=raster.getContext('2d'), back=document.createElement('canvas'), bc=back.getContext('2d');
 const geo=window.colonnelloSnowGeography;
+// Web Mercator: same projection for map tiles, snow grid and selected point.
+const LAT_MAX=85.05112878;
+const mx=lon=>(lon+180)/360, unx=x=>x*360-180;
+const my=lat=>{const a=clamp(lat,-LAT_MAX,LAT_MAX)*Math.PI/180;return (1-Math.asinh(Math.tan(a))/Math.PI)/2;};
+const uny=y=>Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI;
+const mapStyles={
+ topo:{title:'Topografica',max:17,url:(z,x,y)=>'https://a.tile.opentopomap.org/'+z+'/'+x+'/'+y+'.png'},
+ street:{title:'Stradale',max:19,url:(z,x,y)=>'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'}
+};
+let mapStyle='topo',snowOpacity=.5,tileTimer=null,tileViewKey='',tileView=[],tileRequestReady=false;
+const tiles=new Map();
+function tileKey(z,x,y){return mapStyle+'/'+z+'/'+x+'/'+y;}
+function tileLayout(p){
+ const z=clamp(Math.round(Math.log2(p.scale/256)),0,mapStyles[mapStyle].max),n=2**z,size=p.scale/n;
+ const l=mx(center[0])-p.w/(2*p.scale),t=my(center[1])-p.h/(2*p.scale);
+ const minX=Math.max(0,Math.floor(l*n)),maxX=Math.min(n-1,Math.floor((l+p.w/p.scale-1e-10)*n));
+ const minY=Math.max(0,Math.floor(t*n)),maxY=Math.min(n-1,Math.floor((t+p.h/p.scale-1e-10)*n));
+ const out=[];
+ for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++)out.push({z,x,y,key:tileKey(z,x,y),left:(x/n-l)*p.scale,top:(y/n-t)*p.scale,size});
+ return out;
+}
+function requestTiles(){
+ if(!d.open)return;
+ tileRequestReady=true;
+ const stamp=Date.now();
+ for(const q of tileView){
+  const old=tiles.get(q.key);if(old&&!(old.state==='error'&&stamp-old.stamp>60000))continue;
+  const im=new Image(),rec={im,state:'loading',stamp};tiles.set(q.key,rec);
+  im.referrerPolicy='strict-origin-when-cross-origin';im.decoding='async';
+  im.onload=()=>{rec.state='ready';rec.stamp=Date.now();if(d.open)draw();};
+  im.onerror=()=>{rec.state='error';rec.stamp=Date.now();if(d.open)draw();};
+  im.src=mapStyles[mapStyle].url(q.z,q.x,q.y);
+ }
+ const visible=new Set(tileView.map(q=>q.key));
+ if(tiles.size>100)for(const [k,v] of tiles){if(tiles.size<=100)break;if(!visible.has(k)&&v.state!=='loading')tiles.delete(k);}
+ draw();
+}
+function paintTiles(p){
+ tileView=tileLayout(p);
+ const key=mapStyle+'|'+tileView.map(t=>t.key).join('|');
+ if(key!==tileViewKey){
+  tileViewKey=key;tileRequestReady=false;clearTimeout(tileTimer);
+  // Only tiles currently visible, after a short pause while panning/zooming.
+  tileTimer=setTimeout(requestTiles,150);
+ }
+ let ready=0,failed=0;
+ for(const q of tileView){
+  const rec=tiles.get(q.key);
+  if(rec?.state==='ready'){
+   ctx.drawImage(rec.im,Math.round(q.left),Math.round(q.top),Math.round(q.left+q.size)-Math.round(q.left),Math.round(q.top+q.size)-Math.round(q.top));ready++;
+  }else if(rec?.state==='error')failed++;
+ }
+ el('smTopoCredit').hidden=mapStyle!=='topo';
+ el('smNaturalCredit').hidden=ready===tileView.length&&ready>0;
+ const level=tileView[0]?.z??0;
+ let status='Zoom '+level+' / '+mapStyles[mapStyle].max+' · ';
+ if(tileView.length&&ready===tileView.length)status+='Ingrandisci per vedere le località minori.';
+ else if(tileRequestReady&&failed&&ready+failed===tileView.length)status+=ready?'Cartografia parziale · prova l’altra mappa.':'Cartografia non disponibile · prova l’altra mappa.';
+ else status+='Caricamento cartografia…';
+ if(el('smTileStatus').textContent!==status)el('smTileStatus').textContent=status;
+ return ready>0;
+}
+function setMapStyle(k){
+ if(!mapStyles[k])return;mapStyle=k;
+ d.querySelectorAll('[data-sm-style]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.smStyle===k)));
+ zoom=clamp(zoom,1,maxZoom());tileViewKey='';draw();
+}
 function api(params,signal){
  return fetch('https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({hourly:'snowfall',models:'ecmwf_ifs025',timezone:'GMT',timeformat:'unixtime',forecast_days:'7',...params}),{signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()});
 }
@@ -4614,8 +4693,9 @@ async function fetchPoint(reverse=true,force=false){
 }
 function setPoint(lat,lon,name='',commit=true){point={lat:clamp(lat,-85,85),lon:clamp(lon,-179.999,179.999),name};pointData=null;updatePoint();if(commit)fetchPoint(!name);else el('smPointStatus').textContent='Sposta il puntatore…';draw();}
 function bounds(w,h){
- const r=regions[region],cos=r.cos,scale=Math.min(w/((r.east-r.west)*cos),h/(r.north-r.south))*zoom;
- return {w,h,sx:scale*cos,sy:scale,x:lon=>w/2+(lon-center[0])*scale*cos,y:lat=>h/2-(lat-center[1])*scale,lon:x=>center[0]+(x-w/2)/(scale*cos),lat:y=>center[1]-(y-h/2)/scale};
+ const r=regions[region],fit=Math.min(w/(mx(r.east)-mx(r.west)),h/(my(r.south)-my(r.north))),scale=fit*zoom;
+ const cx=mx(center[0]),cy=my(center[1]);
+ return {w,h,scale,fit,x:lon=>w/2+(mx(lon)-cx)*scale,y:lat=>h/2+(my(lat)-cy)*scale,lon:x=>unx(cx+(x-w/2)/scale),lat:y=>uny(cy+(y-h/2)/scale)};
 }
 function trace(c,ring,p,closed=false){
  let active=false,prev=null;
@@ -4642,23 +4722,23 @@ function bilinear(lat,lon){
 const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const palettes=Object.fromEntries(Object.entries(scales).map(([k,s])=>[k,s.map(([n,h])=>[n,rgb(h)])]));
 function color(v){
- const a=palettes[mode];if(v<a[0][0])return null;if(v>=a[a.length-1][0])return [...a[a.length-1][1],228];
- let i=1;while(v>a[i][0])i++;const [lo,c]=a[i-1],[hi,e]=a[i],t=(v-lo)/(hi-lo);return c.map((n,j)=>Math.round(n+(e[j]-n)*t)).concat(225);
+ const a=palettes[mode];if(v<a[0][0])return null;if(v>=a[a.length-1][0])return [...a[a.length-1][1],Math.round(255*snowOpacity)];
+ let i=1;while(v>a[i][0])i++;const [lo,c]=a[i-1],[hi,e]=a[i],t=(v-lo)/(hi-lo);return c.map((n,j)=>Math.round(n+(e[j]-n)*t)).concat(Math.round(255*snowOpacity));
 }
 function paint(){
  raf=0;if(!d.open)return;const w=Math.round(cv.clientWidth),h=Math.round(cv.clientHeight);if(!w||!h)return;
  const dpr=Math.min(devicePixelRatio||1,2);if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
- ctx.setTransform(dpr,0,0,dpr,0,0);const p=projection=bounds(w,h);paintBase(p);ctx.drawImage(back,0,0,w,h);
- if(field){
+ ctx.setTransform(dpr,0,0,dpr,0,0);const p=projection=bounds(w,h);paintBase(p);ctx.drawImage(back,0,0,w,h);const detailed=paintTiles(p);
+ if(field&&snowOpacity>0){
   const rw=Math.ceil(w/2),rh=Math.ceil(h/2);if(raster.width!==rw||raster.height!==rh){raster.width=rw;raster.height=rh;}const im=rc.createImageData(rw,rh);
   const r=regions[region];
   for(let y=0;y<rh;y++){const lat=p.lat((y+.5)*h/rh);if(lat<r.south||lat>r.north)continue;for(let x=0;x<rw;x++){const lon=p.lon((x+.5)*w/rw);if(lon<r.west||lon>r.east)continue;const v=bilinear(lat,lon),i=(y*rw+x)*4;if(!number(v)){if((x+y)%8<2){im.data[i]=140;im.data[i+1]=158;im.data[i+2]=172;im.data[i+3]=80;}continue;}const c=color(v);if(c)im.data.set(c,i);}}
   rc.putImageData(im,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(raster,0,0,w,h);
  }
- if(geo?.arcs){ctx.beginPath();for(const arc of geo.arcs)trace(ctx,arc,p);ctx.strokeStyle='#c0d7e5b0';ctx.lineWidth=region==='world'?.65:1.0;ctx.stroke();}
+ if(!detailed&&geo?.arcs){ctx.beginPath();for(const arc of geo.arcs)trace(ctx,arc,p);ctx.strokeStyle='#c0d7e5b0';ctx.lineWidth=region==='world'?.65:1.0;ctx.stroke();}
  ctx.textAlign='left';ctx.textBaseline='middle';ctx.font=(region==='world'?'9':'11')+'px system-ui';ctx.lineJoin='round';
  const placed=[];
- for(const [name,lon,lat] of labels[region]){
+ for(const [name,lon,lat] of detailed?[]:labels[region]){
   const x=p.x(lon),y=p.y(lat),tw=ctx.measureText(name).width;if(x<4||y<30||x+tw+5>w-38||y>h-15)continue;
   if(placed.some(a=>Math.abs(y-a.y)<12&&x<a.x+a.w+5&&x+tw+6>a.x))continue;placed.push({x,y,w:tw+6});
   ctx.fillStyle='#e7f2ff';ctx.beginPath();ctx.arc(x,y,1.8,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#0a1a2c';ctx.lineWidth=3;ctx.strokeText(name,x+4,y);ctx.fillText(name,x+4,y);
@@ -4666,9 +4746,9 @@ function paint(){
  if(point){const x=p.x(point.lon),y=p.y(point.lat);if(x>=0&&x<=w&&y>=0&&y<=h){
    // Mirino dorato, centro trasparente per non nascondere le precipitazioni.
    ctx.save();ctx.lineCap='round';
-   ctx.beginPath();ctx.arc(x,y,15,0,Math.PI*2);
-   ctx.moveTo(x-25,y);ctx.lineTo(x-10,y);ctx.moveTo(x+10,y);ctx.lineTo(x+25,y);
-   ctx.moveTo(x,y-25);ctx.lineTo(x,y-10);ctx.moveTo(x,y+10);ctx.lineTo(x,y+25);
+   ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);
+   ctx.moveTo(x-16,y);ctx.lineTo(x-7,y);ctx.moveTo(x+7,y);ctx.lineTo(x+16,y);
+   ctx.moveTo(x,y-16);ctx.lineTo(x,y-7);ctx.moveTo(x,y+7);ctx.lineTo(x,y+16);
    ctx.strokeStyle='#06111d';ctx.lineWidth=4.5;ctx.stroke();
    ctx.strokeStyle='#ffda44';ctx.lineWidth=2.2;ctx.stroke();
    ctx.fillStyle='#ffda44';ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill();
@@ -4676,24 +4756,24 @@ function paint(){
    const name=point.name||'Punto selezionato',value=mode==='hour'?(number(pointData?.hourly[hour-1])?fmt.format(pointData.hourly[hour-1])+' cm/h':'—'):cm(pointData?.total[hour-1]);
    ctx.font='600 11px system-ui';let label=name.split(' · ')[0]+'  ·  '+value;
    if(ctx.measureText(label).width>Math.min(w-22,176)){let short=name.split(' · ')[0];while(short.length>1&&ctx.measureText(short+'… · '+value).width>Math.min(w-22,176))short=short.slice(0,-1);label=short+'… · '+value;}
-   const bw=ctx.measureText(label).width+14,bh=23,bx=clamp(x-bw/2,4,w-bw-4),by=clamp(y>58?y-53:y+32,4,h-bh-4);
+   const bw=ctx.measureText(label).width+14,bh=23,bx=clamp(x-bw/2,4,w-bw-4),by=clamp(y>48?y-43:y+22,4,h-bh-17);
    ctx.fillStyle='#081826ec';ctx.strokeStyle='#ffda44';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,7);ctx.fill();ctx.stroke();
    ctx.fillStyle='#fff2ba';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,bx+bw/2,by+bh/2);ctx.restore();
  }}
 }
 function draw(){if(!raf)raf=requestAnimationFrame(paint);}
 function limitCenter(){const r=regions[region];center=[clamp(center[0],r.west,r.east),clamp(center[1],region==='world'?-85:r.south,region==='world'?85:r.north)];}
-function maxZoom(){const r=regions[region];return Math.max(12,(r.east-r.west)/.4);}
+function maxZoom(){return Math.max(1,256*2**mapStyles[mapStyle].max/currentProjection().fit);}
  function currentProjection(){return bounds(cv.clientWidth||1,cv.clientHeight||1);}
  function zoomBy(factor,anchor=null,target=null){
   const before=currentProjection(),a=anchor||[before.w/2,before.h/2];
   const geographic=[before.lon(a[0]),before.lat(a[1])];
   zoom=clamp(zoom*factor,1,maxZoom());
   const after=currentProjection(),t=target||a;
-  center=[geographic[0]-(t[0]-after.w/2)/after.sx,geographic[1]+(t[1]-after.h/2)/after.sy];
+  center=[unx(mx(geographic[0])-(t[0]-after.w/2)/after.scale),uny(my(geographic[1])-(t[1]-after.h/2)/after.scale)];
   if(zoom===1)center=[...regions[region].center];else limitCenter();draw();
  }
- function focusPoint(){if(!point)return;if(region!=='world'&&!contains(region,point.lat,point.lon)){const selected={...point};goTo(selected);return;}const r=regions[region];center=[point.lon,point.lat];zoom=clamp((r.east-r.west)/1.2,1,maxZoom());limitCenter();draw();}
+ function focusPoint(){if(!point)return;if(region!=='world'&&!contains(region,point.lat,point.lon)){const selected={...point};goTo(selected);return;}const r=regions[region];center=[point.lon,point.lat];zoom=clamp(256*2**12/currentProjection().fit,1,maxZoom());limitCenter();draw();}
  function zoomSelected(factor){const p=currentProjection();if(point&&p.x(point.lon)>=0&&p.x(point.lon)<=p.w&&p.y(point.lat)>=0&&p.y(point.lat)<=p.h){center=[point.lon,point.lat];}zoomBy(factor);}
 function stop(){if(timer){clearInterval(timer);timer=null;}el('smPlay').textContent='▶';el('smPlay').setAttribute('aria-label','Avvia animazione');}
 function setHour(n){hour=clamp(Math.round(n),1,120);el('smRange').value=hour;el('smValidTime').textContent=clock.format(new Date((base+(hour-1)*3600)*1000));el('smLead').textContent='+'+hour+' h';el('smPrev').disabled=hour===1;el('smNext').disabled=hour===120;updatePoint();draw();d.querySelectorAll('[data-sm-hours]').forEach(b=>b.setAttribute('aria-pressed',String(mode==='total'&&+b.dataset.smHours===hour)));}
@@ -4711,18 +4791,20 @@ icon.addEventListener('click',()=>{
  d.scrollTop=0;draw();
 });
 el('smClose').onclick=()=>d.close();
-d.addEventListener('close',()=>{pointers.clear();pinch=null;drag=null;stop();++gridSeq;++pointSeq;++searchSeq;gridAbort?.abort();pointAbort?.abort();searchAbort?.abort();loading=false;el('smRefresh').disabled=false;d.classList.remove('sm-wide');el('smExpand').setAttribute('aria-pressed','false');icon.setAttribute('aria-expanded','false');el('smSearchResults').hidden=true;icon.focus({preventScroll:true});});
+d.addEventListener('close',()=>{clearTimeout(tileTimer);tileViewKey='';pointers.clear();pinch=null;drag=null;stop();++gridSeq;++pointSeq;++searchSeq;gridAbort?.abort();pointAbort?.abort();searchAbort?.abort();loading=false;el('smRefresh').disabled=false;d.classList.remove('sm-wide');el('smExpand').setAttribute('aria-pressed','false');icon.setAttribute('aria-expanded','false');el('smSearchResults').hidden=true;icon.focus({preventScroll:true});});
 el('smExpand').onclick=()=>{const wide=d.classList.toggle('sm-wide');el('smExpand').setAttribute('aria-pressed',String(wide));draw();};
 d.querySelectorAll('[data-sm-region]').forEach(b=>b.onclick=()=>setRegion(b.dataset.smRegion));
 d.querySelectorAll('[data-sm-mode]').forEach(b=>b.onclick=()=>{stop();setMode(b.dataset.smMode)});
+d.querySelectorAll('[data-sm-style]').forEach(b=>b.onclick=()=>setMapStyle(b.dataset.smStyle));
+el('smOpacity').oninput=e=>{snowOpacity=+e.target.value/100;el('smOpacityValue').textContent=e.target.value+'%';draw();};
 d.querySelectorAll('[data-sm-hours]').forEach(b=>b.onclick=()=>{stop();setMode('total');setHour(+b.dataset.smHours)});
 el('smRange').oninput=e=>{stop();setHour(+e.target.value)};
 el('smPrev').onclick=()=>{stop();setHour(hour-1)};
 el('smNext').onclick=()=>{stop();setHour(hour+1)};
 el('smPlay').onclick=()=>{if(timer){stop();return;}if(!field){el('smStatus').textContent=loading?'Attendi il caricamento delle previsioni…':'Carica prima i dati della mappa.';return;}if(hour===120)setHour(1);el('smPlay').textContent='Ⅱ';el('smPlay').setAttribute('aria-label','Pausa animazione');timer=setInterval(()=>{if(hour>=120){stop();return;}setHour(hour+1);},350);};
-el('smRefresh').onclick=()=>{stop();loadGrid(true);fetchPoint(false,true)};
+el('smRefresh').onclick=()=>{stop();for(const [k,v] of tiles)if(v.state==='error')tiles.delete(k);tileViewKey='';draw();loadGrid(true);fetchPoint(false,true)};
 el('smHome').onclick=()=>goTo(homePoint());
-el('smZoomIn').onclick=()=>zoomSelected(1.5);el('smZoomOut').onclick=()=>zoomBy(1/1.5);el('smFocus').onclick=focusPoint;el('smReset').onclick=()=>{center=[...regions[region].center];zoom=1;draw()};
+el('smZoomIn').onclick=()=>zoomBy(2);el('smZoomOut').onclick=()=>zoomBy(.5);el('smFocus').onclick=focusPoint;el('smReset').onclick=()=>{center=[...regions[region].center];zoom=1;draw()};
  cv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(e.deltaY<0?1.22:1/1.22,xy(e))},{passive:false});
 function xy(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
 function pinchMetrics(){const [a,b]=[...pointers.values()];return {mid:[(a[0]+b[0])/2,(a[1]+b[1])/2],dist:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))};}
@@ -4738,7 +4820,7 @@ function pinchMetrics(){const [a,b]=[...pointers.values()];return {mid:[(a[0]+b[
   if(pinch||!drag||drag.id!==e.pointerId)return;const p=currentProjection();
   if(Math.hypot(x-drag.x,y-drag.y)>5)drag.moved=true;if(!drag.moved)return;
   if(drag.marker){if(!drag.ended){pointAbort?.abort();++pointSeq;drag.ended=true;}setPoint(p.lat(y),p.lon(x),'',false);}
-  else{center[0]-=(x-drag.lastX)/p.sx;center[1]+=(y-drag.lastY)/p.sy;limitCenter();draw();}
+  else{center=[p.lon(p.w/2-(x-drag.lastX)),p.lat(p.h/2-(y-drag.lastY))];limitCenter();draw();}
   drag.lastX=x;drag.lastY=y;
  });
  function finishPointer(e,cancel=false){
